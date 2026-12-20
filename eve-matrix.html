@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- Security policy: only the app's own script runs (no inline handlers), no outside styles, fonts or frames, and connections and images only to the services the app uses. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NcicL0HrIeE+zpjjRFh4KDY0LFIcBXGMEVa3zZNd8vQ='; style-src 'unsafe-inline'; img-src data: blob: https://images.evetech.net https://web.ccpgamescdn.com; connect-src https://esi.evetech.net https://login.eveonline.com https://ref-data.everef.net https://market.fuzzwork.co.uk https://raw.githubusercontent.com; font-src data:; media-src 'none'; object-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-V5vzhe9OjLDeMhO37IRnKZuQ1Z6zCpbTnGjLVc1NpW0='; style-src 'unsafe-inline'; img-src data: blob: https://images.evetech.net https://web.ccpgamescdn.com; connect-src https://esi.evetech.net https://login.eveonline.com https://ref-data.everef.net https://market.fuzzwork.co.uk https://raw.githubusercontent.com; font-src data:; media-src 'none'; object-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
 <!-- Contact for CCP (optional): put an email address or Discord name in content="" below. Safe to edit by hand. -->
 <meta name="contact-for-ccp" content="">
 <title>EVE Matrix</title>
@@ -67,6 +67,14 @@
   svg[data-chart]{display:block}
   .page.active{animation:pagein .22s ease}
   @keyframes pagein{from{opacity:0}to{opacity:1}}
+  .fuelbox{border:2px solid #f0c340;background:rgba(240,195,64,.12);border-radius:8px;padding:10px 14px;margin-bottom:12px}
+  .fuelbox h4{margin:0 0 4px;font-size:15px}
+  .fuelbox ul{margin:4px 0 8px 18px;padding:0}
+  .fuelbox.crit{border-color:var(--bad);background:rgba(255,80,80,.14);animation:fuelflash 1s ease-in-out infinite}
+  .fuelbox.out{border:3px solid var(--bad);background:rgba(255,60,60,.26);font-size:1.15em;padding:16px 20px;animation:fuelflash .55s ease-in-out infinite}
+  .fuelbox.out h4{font-size:1.5em}
+  @keyframes fuelflash{50%{background:rgba(255,40,40,.5);box-shadow:0 0 22px var(--bad)}}
+  @media (prefers-reduced-motion:reduce){ .fuelbox.crit,.fuelbox.out{animation:none} }
   @media (prefers-reduced-motion:reduce){.page.active{animation:none}}
   .bigsteps{font-size:16px;line-height:1.5;margin:10px 0 0;padding-left:26px}
   .bigsteps li{margin:8px 0}
@@ -679,6 +687,18 @@
     <div class="status" id="stockStatus"></div>
   </div>
 
+  <div class="panel">
+    <strong>Structure fuel warnings</strong>
+    <span class="sub">Warns on the Dashboard when a corporation structure is running low on fuel (needs the "Corp structures" permission). Switch off any of the three warnings below. Sounds only play while this page is open in a browser tab, and browsers only allow sound after you have clicked on the page once.</span>
+    <label class="chk" style="display:flex;margin:8px 0 2px"><input type="checkbox" id="fuelWarn7" data-on-change="fuelSet"> 7 days left: notice with a soft sound (once per structure)</label>
+    <label class="chk" style="display:flex;margin:2px 0"><input type="checkbox" id="fuelWarn3" data-on-change="fuelSet"> 3 days left: alarm and a flashing warning, repeating until the fuel runs out</label>
+    <label class="chk" style="display:flex;margin:2px 0"><input type="checkbox" id="fuelWarn0" data-on-change="fuelSet"> Out of fuel: big alarm, repeating until the structure is fuelled again</label>
+    <label class="chk" style="display:flex;margin:6px 0 2px"><input type="checkbox" id="fuelSound" data-on-change="fuelSet"> Play sounds (switch off to get the visual warnings only)</label>
+    <div><label>Sound volume</label><select id="fuelVol" data-on-change="fuelSet"><option value="low">Low</option><option value="normal">Normal</option><option value="loud">Loud</option></select></div>
+    <div style="margin-top:6px"><button class="secondary small" data-on-click="fuelTest1">Test 7-day sound</button> <button class="secondary small" data-on-click="fuelTest2">Test 3-day alarm</button> <button class="secondary small" data-on-click="fuelTest3">Test out-of-fuel alarm</button></div>
+    <div class="status" id="fuelStatus"></div>
+  </div>
+
   <div class="setgroup"><h3>Market Browser</h3><span class="sub"></span></div>
   <div class="panel">
     <strong>Market browser — gank chokepoints</strong>
@@ -755,6 +775,7 @@
 
 <!-- ================= DASHBOARD PAGE ================= -->
 <div id="page_dashboard" class="page active">
+  <div id="fuelAlert" role="alert" aria-live="assertive" style="display:none"></div>
 
   <div class="panel">
     <strong>Data</strong> <span class="sub">Blueprints, assets, wallet and prices come from one Refresh.</span>
@@ -1063,6 +1084,12 @@ function scrubNames(o, isName, depth){
 const UI_HANDLERS = {
   structNav: function(event){ showPage('structures') },
   structRefresh: function(event){ loadCorpStructures(true) },
+  fuelSet: function(event){ saveFuelSettings() },
+  fuelSilence: function(event){ set('fuelSnoozeUntil', String(Date.now()+3600000)); renderFuelAlert() },
+  fuelUnsilence: function(event){ set('fuelSnoozeUntil','0'); fuelTick(true) },
+  fuelTest1: function(event){ fuelSound(1, true) },
+  fuelTest2: function(event){ fuelSound(2, true) },
+  fuelTest3: function(event){ fuelSound(3, true) },
   h1: function(event){ set('hideLocalNote','1');$('localNote').style.display='none' },
   h2: function(event){ exitDemo() },
   h3: function(event){ showPage('updates') },
@@ -4411,6 +4438,7 @@ const CHANGELOG = [
     "New: Update notice is switched on: once a day the app reads one small file (the newest version number) from the project page on GitHub (github.com/vosje1990/EVE-Matrix) and shows a notice with a download link when a newer version exists. It never downloads or runs anything by itself and can be switched off in Settings > Updates. The privacy notice and Help now mention GitHub",
     "New: License: EVE Matrix is free to use and share but not to modify (the license text is on the project's GitHub page); the About page names the owner (Liua Ae) and the license",
     "Fixed: Dashboard profit graphs and profit totals were missing after reopening the app (until the next Refresh): the app drew them before your saved sales history had loaded. They are now drawn again as soon as the history is in",
+    "New: Structure fuel warnings on the Dashboard: under 7 days left a notice with a soft sound (once per structure), under 3 days a flashing warning with an alarm that repeats until the fuel runs out, and when a structure is out of fuel a bigger alarm that repeats until it is fuelled again. Each warning, the sound and the volume can be switched in Settings; the sound can be silenced for an hour from the banner. Sounds need one click on the page first (browser rule) and only play while the app is open",
     "New: Update notice: once a day the app can read one small file with the newest version number and show a banner with a download link when there is a newer version (Settings > Updates, can be switched off; it never downloads or runs code). Switched on once the project page address is filled in",
     "Improved: Help: FAQ entry and Characters page tip on how to install (own folder, file called eve-matrix.html, bookmark or shortcut) and update (save over the old file)",
     "Improved: CCP: the identification that every request to EVE carries now names the developer's in-game character (Liua Ae), so CCP can find who to contact; an extra contact (email or Discord name) can optionally be put in a tag at the top of the file",
@@ -5669,7 +5697,7 @@ async function loadCorpStructures(manual){
     structData = { k:"corpstructures", at:Date.now(), corps: await structNormalize(found), warnings };
     set("structAccess", found.length ? "1" : "0");
     try{ await kvPut(structData); }catch(e){}
-  } finally { structLoading = false; updateStructNav(); }
+  } finally { structLoading = false; updateStructNav(); try{ renderFuelAlert(); }catch(e){} }
   if($("page_structures") && $("page_structures").classList.contains("active")) renderStructures();
   return structData;
 }
@@ -5713,6 +5741,88 @@ async function renderStructures(auto){
 }
 setTimeout(updateStructNav, 0);
 // when the app opens: if a character has the permission and nobody has checked yet, look once, so the page can appear without a refresh
+
+// ---------- structure fuel warnings (Dashboard banner + sounds) ----------
+// 7 days left: notice and a soft sound once. 3 days left: flashing warning and an alarm that repeats until the fuel runs out. Out of fuel: a bigger alarm that repeats until it is fuelled again.
+// The fuel dates are absolute times from EVE, so the countdown is exact even between refreshes; a refresh (or "Refresh structures") picks up fuel you added in the game.
+const FUEL_REPEAT_MS = { 2:45000, 3:15000 };
+let fuelState = { level:0, items:[] }, fuelLastPlay = { 1:0, 2:0, 3:0 };
+function fuelSettings(){ const on = k=>get(k) !== "0", v = get("fuelVol"), name = (v === "low" || v === "loud") ? v : "normal"; return { w1:on("fuelWarn7"), w2:on("fuelWarn3"), w3:on("fuelWarn0"), sound:on("fuelSound"), volName:name, vol:{low:0.3, normal:0.6, loud:1}[name] }; }
+function saveFuelSettings(){
+  set("fuelWarn7", $("fuelWarn7").checked?"1":"0"); set("fuelWarn3", $("fuelWarn3").checked?"1":"0"); set("fuelWarn0", $("fuelWarn0").checked?"1":"0");
+  set("fuelSound", $("fuelSound").checked?"1":"0"); set("fuelVol", $("fuelVol").value); st("fuelStatus","Saved."); fuelTick(true);
+}
+function initFuelUI(){ const a = fuelSettings(); $("fuelWarn7").checked = a.w1; $("fuelWarn3").checked = a.w2; $("fuelWarn0").checked = a.w3; $("fuelSound").checked = a.sound; $("fuelVol").value = a.volName; }
+function fuelBeep(t0, f, dur, vol, type, f2){
+  const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.type = type || "sine"; o.frequency.setValueAtTime(f, t0); if(f2) o.frequency.linearRampToValueAtTime(f2, t0+dur);
+  o.connect(g); g.connect(audioCtx.destination); const v = Math.max(0.002, vol);
+  g.gain.setValueAtTime(0.0001, t0); g.gain.exponentialRampToValueAtTime(v, t0+0.03); g.gain.setValueAtTime(v, t0+dur-0.05); g.gain.exponentialRampToValueAtTime(0.0001, t0+dur); o.start(t0); o.stop(t0+dur+0.02);
+}
+function fuelSound(level, force){   // true when it played; false when the browser still blocks sound (it needs one click on the page first)
+  if(demoMode && !force) return false;
+  try{
+    audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)();
+    if(audioCtx.state !== "running"){ audioCtx.resume().then(()=>{ if(audioCtx.state !== "running") return; if(force) fuelSound(level, true); else fuelTick(true); }).catch(()=>{}); if(audioCtx.state !== "running") return false; }
+    const v = fuelSettings().vol, t = audioCtx.currentTime + 0.03;
+    if(level === 1) [[523.25,0],[659.25,0.25],[783.99,0.5]].forEach(([f,d])=>fuelBeep(t+d, f, 0.5, 0.10*v, "sine"));          // three soft rising notes
+    else if(level === 2) for(let i=0;i<4;i++){ fuelBeep(t+i*0.32, 880, 0.16, 0.22*v, "square"); fuelBeep(t+i*0.32+0.16, 660, 0.16, 0.22*v, "square"); }   // two-tone alarm
+    else for(let i=0;i<3;i++) fuelBeep(t+i, 450, 0.95, 0.40*v, "sawtooth", 1100);                                                // siren sweeps
+    return true;
+  }catch(e){ return false; }
+}
+function fuelItems(){
+  if(!structData || !structData.corps) return [];
+  const s = fuelSettings(); let seen = {}; try{ seen = JSON.parse(get("fuelSeen") || "{}"); }catch(e){}
+  const keep = {}, out = []; let changed = false;
+  structData.corps.forEach(c=>c.structures.forEach(x=>{
+    if(/unanchor|anchoring/i.test(String(x.state || ""))) return;
+    const key = String(x.id); let ms = null, lastKnown = null;
+    if(x.fuelExpires){ const t = Date.parse(x.fuelExpires); if(t === t){ ms = t - Date.now(); keep[key] = x.fuelExpires; if(seen[key] !== x.fuelExpires) changed = true; } }
+    else if(seen[key]){ keep[key] = seen[key]; const t = Date.parse(seen[key]); if(t === t && t <= Date.now()+36e5){ ms = Math.min(0, t - Date.now()); lastKnown = seen[key]; } }   // EVE stops giving a fuel date once the fuel is gone: if the last date we knew has passed, it is out of fuel
+    if(ms === null) return;
+    const lvl = ms <= 0 ? 3 : ms < 3*864e5 ? 2 : ms < 7*864e5 ? 1 : 0;
+    if(!lvl || !s["w"+lvl]) return;
+    out.push({ key, name:x.name, sys:x.systemName, corp:c.corpName, ms, lvl, lastKnown });
+  }));
+  if(changed || Object.keys(keep).length !== Object.keys(seen).length) set("fuelSeen", JSON.stringify(keep));
+  return out.sort((a,b)=>a.ms-b.ms);
+}
+function renderFuelAlert(){
+  const box = $("fuelAlert"); if(!box) return;
+  const items = fuelItems(), lvl = items.reduce((m,i)=>Math.max(m, i.lvl), 0); fuelState = { level:lvl, items };
+  if(!items.length){ box.style.display = "none"; box.innerHTML = ""; return; }
+  const s = fuelSettings(), snooze = Number(get("fuelSnoozeUntil") || 0), snoozed = Date.now() < snooze, multi = new Set(items.map(i=>i.corp)).size > 1;
+  const cls = lvl === 3 ? "out" : lvl === 2 ? "crit" : "warn";
+  const head = lvl === 3 ? "OUT OF FUEL" : lvl === 2 ? "Less than 3 days of fuel left" : "Less than 7 days of fuel left";
+  const left = ms => { const d = Math.floor(ms/864e5), h = Math.floor((ms % 864e5)/36e5); return (d ? d+"d " : "")+h+"h"; };
+  const li = items.slice(0, 8).map(i=>"<li><b>"+escHtml(i.name)+"</b> ("+escHtml(i.sys || "?")+(multi ? ", "+escHtml(i.corp) : "")+"): "+(i.lvl === 3 ? "<b>out of fuel</b>"+(i.lastKnown ? " since "+escHtml(fmtDT(i.lastKnown)) : "") : left(i.ms)+" left")+"</li>").join("");
+  const locked = !demoMode && s.sound && lvl >= 1 && !snoozed && (!audioCtx || audioCtx.state !== "running");
+  box.innerHTML = '<div class="fuelbox '+cls+'"><h4>'+(lvl === 3 ? "⛔ " : lvl === 2 ? "🚨 " : "⚠ ")+head+'</h4><ul>'+li+'</ul>'+(items.length > 8 ? '<div class="sub">… and '+(items.length-8)+' more</div>' : "")+
+    '<button class="small" data-on-click="structNav">Open Corp Structures</button> <button class="small secondary" data-on-click="structRefresh" title="Reads the structures again, for example after you added fuel in the game">Refresh structures</button> '+
+    (s.sound && lvl >= 2 ? (snoozed ? '<button class="small secondary" data-on-click="fuelUnsilence">Sound is silenced until '+escHtml(new Date(snooze).toTimeString().slice(0,5))+' · turn on again</button>' : '<button class="small secondary" data-on-click="fuelSilence">Silence the sound for 1 hour</button>') : "")+
+    (locked ? '<div class="sub" style="margin-top:6px">Your browser keeps the sound off until you click on this page once. Click anywhere to turn it on.</div>' : "")+
+    (structData && structData.at ? '<div class="sub" style="margin-top:4px">Structure data from '+escHtml(fmtDT(new Date(structData.at).toISOString()))+'. You can change or switch off these warnings under Settings.</div>' : "")+'</div>';
+  box.style.display = "";
+}
+let fuelBusy = false;
+async function fuelTick(now){
+  if(fuelBusy) return; fuelBusy = true;
+  try{
+    if(!structData){ try{ const c = await kvGet("corpstructures"); if(c && c.corps) structData = c; }catch(e){} }
+    const s = fuelSettings();
+    if((s.w1 || s.w2 || s.w3) && !demoMode && structData && !structLoading && !refreshRunning && Date.now() - structData.at > 45*60000 && structScopeQuick()) loadCorpStructures();   // keep the data from going stale while the app stays open
+    renderFuelAlert();
+    if(!s.sound || demoMode || !fuelState.level || Date.now() < Number(get("fuelSnoozeUntil") || 0)) return;
+    const lvl = fuelState.level; let ann = {}; try{ ann = JSON.parse(get("fuelAnn") || "{}"); }catch(e){}
+    if(lvl === 1){
+      if(fuelState.items.some(i=>i.lvl === 1 && !(ann[i.key] >= 1)) && fuelSound(1)){ fuelState.items.forEach(i=>{ ann[i.key] = Math.max(ann[i.key]||0, 1); }); set("fuelAnn", JSON.stringify(ann)); }
+    } else if(Date.now() - fuelLastPlay[lvl] >= FUEL_REPEAT_MS[lvl] && fuelSound(lvl)){ fuelLastPlay[lvl] = Date.now(); fuelState.items.forEach(i=>{ ann[i.key] = Math.max(ann[i.key]||0, i.lvl); }); set("fuelAnn", JSON.stringify(ann)); }
+    renderFuelAlert();
+  }catch(e){} finally { fuelBusy = false; }
+}
+function fuelUnlockAudio(){ try{ if(fuelState.level && !demoMode && fuelSettings().sound){ audioCtx = audioCtx || new (window.AudioContext||window.webkitAudioContext)(); if(audioCtx.state !== "running") audioCtx.resume().then(()=>fuelTick(true)).catch(()=>{}); } }catch(e){} }
+["pointerdown","keydown"].forEach(ev=>document.addEventListener(ev, fuelUnlockAudio, { passive:true }));
+setInterval(()=>{ fuelTick(); }, 15000); setTimeout(()=>{ fuelTick(); }, 3000);
 setTimeout(()=>{ try{ if(get("structAccess") === null && structScopeQuick() && !refreshRunning) loadCorpStructures(); }catch(e){} }, 2500);
 
 // ================= KEEPING THE STORED DATA SMALL =================
@@ -7706,10 +7816,10 @@ const IMPORT_CHECK = {
   json:   v=>{ try{ JSON.parse(v); return true; }catch(e){ return false; } }
 };
 const IMPORT_KEYS = {
-  flag:   "alertOn alertSound autoBasket autoMkt basketPopOpen gsHidden hideDesc hideFacNotice hideGraph hideLocalNote stockHidden stockOn updateCheck useContracts",
+  flag:   "fuelWarn7 fuelWarn3 fuelWarn0 fuelSound alertOn alertSound autoBasket autoMkt basketPopOpen gsHidden hideDesc hideFacNotice hideGraph hideLocalNote stockHidden stockOn updateCheck useContracts",
   num:    "alertDrop brokerFee salesTax stockDays lastRefresh",
   version:"seenVersion",
-  slug:   "basketBuyMode dateFmt matPriceSide numFmt ordersScope refreshMode sellSide theme timeFmt startPage profitRange",
+  slug:   "fuelVol basketBuyMode dateFmt matPriceSide numFmt ordersScope refreshMode sellSide theme timeFmt startPage profitRange",
   slot:   "wpChar",
   names:  "basketRegionsExtra hubSystem matRefSystem missHub gankCustom gankExclude",
   label:  "defaultFacility",
@@ -7978,13 +8088,13 @@ if(demoMode){
     S(2,"Example Raitaru","Raitaru","Perimeter",0.9,"shield_vulnerable",23,[on("Manufacturing (Standard)"),on("Research"),off("Invention")],19),
     S(3,"Example Refinery","Athanor","Dodixie",0.9,"shield_vulnerable",9,[on("Reprocessing"),on("Moon Drilling")],20),
     S(4,"Example Trade Hub","Astrahus","Hek",0.5,"shield_vulnerable",5.5,[on("Market"),on("Clone Bay")],21),
-    S(5,"Example Azbel","Azbel","Rens",0.9,"shield_vulnerable",1.8,[on("Manufacturing (Standard)"),on("Research"),on("Clone Bay")],18)
+    S(5,"Example Azbel","Azbel","Rens",0.9,"shield_vulnerable",4.5,[on("Manufacturing (Standard)"),on("Research"),on("Clone Bay")],18)
   ]}]};
   set("structAccess","1"); try{ updateStructNav(); }catch(e){}
 }
 $("refreshModeSel").value = refreshMode(); $("dateFmtSel").value = get("dateFmt")||""; $("timeFmtSel").value = get("timeFmt")||"24h"; $("numFmtSel").value = get("numFmt")||"eu";
 try{ if(get("hideLocalNote")==="1") $("localNote").style.display = "none"; }catch(e){}
-$("sellSideSel").value = sellSide(); initAlertUI(); $("useContracts").checked = useContracts(); initStockUI(); renderProfitAlerts(); renderGettingStarted();
+$("sellSideSel").value = sellSide(); initAlertUI(); $("useContracts").checked = useContracts(); initStockUI(); initFuelUI(); renderProfitAlerts(); renderGettingStarted();
 updateRefreshUI();
 
 // ================= UPDATE NOTICE =================
@@ -8028,7 +8138,7 @@ async function checkForUpdate(force, verbose){
 }
 if(UPDATE_JSON_URL){ try{ $("updPanel").style.display = ""; $("updateCheckBox").checked = get("updateCheck") !== "0"; }catch(e){} setTimeout(()=>{ try{ checkForUpdate(false); }catch(e){} }, 4000); }
 // the history stores load from IndexedDB a moment after start: draw the page that is open again once they are in
-storesReady.then(()=>{ try{ rebuildBuyTx(); if(Object.keys(productInfo).length) computeSalesHistory(); recalculate(); renderProfitAnalytics(); }catch(e){ try{ logAct('Redraw after loading the history failed: '+e.message); }catch(x){} }   // the first drawing happened before the sales history was in: the profit graphs and costs need it
+storesReady.then(()=>{ try{ rebuildBuyTx(); if(Object.keys(productInfo).length) computeSalesHistory(); renderProfitAnalytics(); }catch(e){ try{ logAct('Redraw after loading the history failed: '+e.message); }catch(x){} }   // the first drawing happened before the sales history was in: the profit graphs and costs need it
   try{ renderGettingStarted(); const a = document.querySelector(".page.active"); if(a && a.id && a.id.startsWith("page_")) showPage(a.id.slice(5)); }catch(e){} });
 </script>
 </body>
