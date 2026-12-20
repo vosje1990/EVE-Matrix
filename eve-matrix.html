@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- Security policy: only the app's own script runs (no inline handlers), no outside styles, fonts or frames, and connections and images only to the services the app uses. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dF/Qeg9AgEBaaLTW8mMaxPc/alcn3C+NFqDgctpSS/Y='; style-src 'unsafe-inline'; img-src data: blob: https://images.evetech.net https://web.ccpgamescdn.com; connect-src https://esi.evetech.net https://login.eveonline.com https://ref-data.everef.net https://market.fuzzwork.co.uk https://raw.githubusercontent.com; font-src data:; media-src 'none'; object-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NcicL0HrIeE+zpjjRFh4KDY0LFIcBXGMEVa3zZNd8vQ='; style-src 'unsafe-inline'; img-src data: blob: https://images.evetech.net https://web.ccpgamescdn.com; connect-src https://esi.evetech.net https://login.eveonline.com https://ref-data.everef.net https://market.fuzzwork.co.uk https://raw.githubusercontent.com; font-src data:; media-src 'none'; object-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
 <!-- Contact for CCP (optional): put an email address or Discord name in content="" below. Safe to edit by hand. -->
 <meta name="contact-for-ccp" content="">
 <title>EVE Matrix</title>
@@ -4410,6 +4410,7 @@ const CHANGELOG = [
     "Improved: Market Browser no longer waits for a slow region. When nothing new has arrived for 8 seconds (EVE sometimes answers 504 only after a long wait), the orders received so far are shown and the status says which regions it is still waiting for. When they arrive the list is completed by itself; a region that fails is reported (with its HTTP code) instead of being asked again",
     "New: Update notice is switched on: once a day the app reads one small file (the newest version number) from the project page on GitHub (github.com/vosje1990/EVE-Matrix) and shows a notice with a download link when a newer version exists. It never downloads or runs anything by itself and can be switched off in Settings > Updates. The privacy notice and Help now mention GitHub",
     "New: License: EVE Matrix is free to use and share but not to modify (the license text is on the project's GitHub page); the About page names the owner (Liua Ae) and the license",
+    "Fixed: Dashboard profit graphs and profit totals were missing after reopening the app (until the next Refresh): the app drew them before your saved sales history had loaded. They are now drawn again as soon as the history is in",
     "New: Update notice: once a day the app can read one small file with the newest version number and show a banner with a download link when there is a newer version (Settings > Updates, can be switched off; it never downloads or runs code). Switched on once the project page address is filled in",
     "Improved: Help: FAQ entry and Characters page tip on how to install (own folder, file called eve-matrix.html, bookmark or shortcut) and update (save over the old file)",
     "Improved: CCP: the identification that every request to EVE carries now names the developer's in-game character (Liua Ae), so CCP can find who to contact; an extra contact (email or Discord name) can optionally be put in a tag at the top of the file",
@@ -8027,7 +8028,8 @@ async function checkForUpdate(force, verbose){
 }
 if(UPDATE_JSON_URL){ try{ $("updPanel").style.display = ""; $("updateCheckBox").checked = get("updateCheck") !== "0"; }catch(e){} setTimeout(()=>{ try{ checkForUpdate(false); }catch(e){} }, 4000); }
 // the history stores load from IndexedDB a moment after start: draw the page that is open again once they are in
-storesReady.then(()=>{ try{ renderGettingStarted(); const a = document.querySelector(".page.active"); if(a && a.id && a.id.startsWith("page_")) showPage(a.id.slice(5)); }catch(e){} });
+storesReady.then(()=>{ try{ rebuildBuyTx(); if(Object.keys(productInfo).length) computeSalesHistory(); recalculate(); renderProfitAnalytics(); }catch(e){ try{ logAct('Redraw after loading the history failed: '+e.message); }catch(x){} }   // the first drawing happened before the sales history was in: the profit graphs and costs need it
+  try{ renderGettingStarted(); const a = document.querySelector(".page.active"); if(a && a.id && a.id.startsWith("page_")) showPage(a.id.slice(5)); }catch(e){} });
 </script>
 </body>
 </html>
