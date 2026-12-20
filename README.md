@@ -1,1 +1,33 @@
-# EVE-Matrix
+# EVE Matrix
+
+**Run your EVE Online industry and your corporation from one browser tab.**
+
+A free tool for industrialists and corporations. One HTML file, no install, no account, no server. EVE Matrix connects to EVE's official ESI and shows what your manufacturing and your corporation really earn, using your own wallet and your actual build costs, not estimates.
+
+## What it does
+
+- **Blueprints ranked by real profit**: profit per run, per hour and as a margin, with every material priced across Jita, Amarr, Dodixie, Rens and Hek.
+- **Production planner**: add runs to the basket and get the full shopping list, with cheapest-region totals.
+- **Real job history**: job cost, materials and cost per unit for every build, and what each sale actually earned after tax and fees.
+- **Corp Structures**: fuel left, state and services at a glance.
+- **Corp Finances**: rent, taxes, fees and income from your corp wallet.
+- **Stock warnings** before you run out of materials, market browser, five faction themes, backups.
+
+You can try everything without logging in: open the file and press the demo link, or add `#demo` to the end of its address (made-up example data, nothing is sent to EVE).
+
+## Install
+
+1. Open `eve-matrix.html` in this repository and click **Download raw file** (the download icon).
+2. Save it in a folder of your own, for example `Documents\EVE Matrix`, as `eve-matrix.html`. **Not inside the EVE game folder**: a game repair can remove files there.
+3. Open it in your browser (Chrome, Edge, Brave, Firefox 113+ or Safari 16.2+) and bookmark it, or make a desktop shortcut.
+4. Go to **Characters** and follow the steps to log in a character.
+
+Your data is kept by your browser for that exact file path, not inside the file. Make a backup now and then (Settings > Backup). To update, save the new file over the old one (after a backup). The app tells you when a newer version exists.
+
+## Privacy
+
+Everything runs in your browser. The app only talks to EVE's own servers (ESI/SSO), EVE's image servers, the public EVE Ref and Fuzzwork data sites, and once a day to this page to read `latest.json` (switch it off in Settings). Login tokens stay in your browser's storage. Backups leave login tokens out by default. No tracking, no ads.
+
+## Disclaimer
+
+EVE Matrix is a fan-made tool. EVE Online and the EVE logo are trademarks of CCP hf. This project is not affiliated with or endorsed by CCP.
