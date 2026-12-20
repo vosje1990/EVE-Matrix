@@ -28,6 +28,10 @@ Your data is kept by your browser for that exact file path, not inside the file.
 
 Everything runs in your browser. The app only talks to EVE's own servers (ESI/SSO), EVE's image servers, the public EVE Ref and Fuzzwork data sites, and once a day to this page to read `latest.json` (switch it off in Settings). Login tokens stay in your browser's storage. Backups leave login tokens out by default. No tracking, no ads.
 
+## License
+
+Free to use and to share, but **not to modify**. You may pass on the complete, unchanged file; you may not change it, sell it or publish altered versions. See [LICENSE](LICENSE).
+
 ## Disclaimer
 
 EVE Matrix is a fan-made tool. EVE Online and the EVE logo are trademarks of CCP hf. This project is not affiliated with or endorsed by CCP.
