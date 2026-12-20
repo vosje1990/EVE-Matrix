@@ -30,7 +30,7 @@ Everything runs in your browser. The app only talks to EVE's own servers (ESI/SS
 
 ## License
 
-Free to use and to share, but **not to modify**. You may pass on the complete, unchanged file; you may not change it, sell it or publish altered versions. See [LICENSE](LICENSE).
+&copy; 2026 Liua Ae. Free to use and to share, but **not to modify**. You may pass on the complete, unchanged file; you may not change it, sell it or publish altered versions. See [LICENSE](LICENSE).
 
 ## Disclaimer
 

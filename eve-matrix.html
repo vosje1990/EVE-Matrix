@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- Security policy: only the app's own script runs (no inline handlers), no outside styles, fonts or frames, and connections and images only to the services the app uses. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-J8ryxAgNSohGSctbyEMPkt1egF3tDNDmHThlfIumV1s='; style-src 'unsafe-inline'; img-src data: blob: https://images.evetech.net https://web.ccpgamescdn.com; connect-src https://esi.evetech.net https://login.eveonline.com https://ref-data.everef.net https://market.fuzzwork.co.uk https://raw.githubusercontent.com; font-src data:; media-src 'none'; object-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dF/Qeg9AgEBaaLTW8mMaxPc/alcn3C+NFqDgctpSS/Y='; style-src 'unsafe-inline'; img-src data: blob: https://images.evetech.net https://web.ccpgamescdn.com; connect-src https://esi.evetech.net https://login.eveonline.com https://ref-data.everef.net https://market.fuzzwork.co.uk https://raw.githubusercontent.com; font-src data:; media-src 'none'; object-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
 <!-- Contact for CCP (optional): put an email address or Discord name in content="" below. Safe to edit by hand. -->
 <meta name="contact-for-ccp" content="">
 <title>EVE Matrix</title>
@@ -4409,6 +4409,7 @@ const CHANGELOG = [
     "Improved: Demo mode now also shows example Corp Structures (names, fuel left, services), so the whole corporation side of the app can be tried without logging in",
     "Improved: Market Browser no longer waits for a slow region. When nothing new has arrived for 8 seconds (EVE sometimes answers 504 only after a long wait), the orders received so far are shown and the status says which regions it is still waiting for. When they arrive the list is completed by itself; a region that fails is reported (with its HTTP code) instead of being asked again",
     "New: Update notice is switched on: once a day the app reads one small file (the newest version number) from the project page on GitHub (github.com/vosje1990/EVE-Matrix) and shows a notice with a download link when a newer version exists. It never downloads or runs anything by itself and can be switched off in Settings > Updates. The privacy notice and Help now mention GitHub",
+    "New: License: EVE Matrix is free to use and share but not to modify (the license text is on the project's GitHub page); the About page names the owner (Liua Ae) and the license",
     "New: Update notice: once a day the app can read one small file with the newest version number and show a banner with a download link when there is a newer version (Settings > Updates, can be switched off; it never downloads or runs code). Switched on once the project page address is filled in",
     "Improved: Help: FAQ entry and Characters page tip on how to install (own folder, file called eve-matrix.html, bookmark or shortcut) and update (save over the old file)",
     "Improved: CCP: the identification that every request to EVE carries now names the developer's in-game character (Liua Ae), so CCP can find who to contact; an extra contact (email or Discord name) can optionally be put in a tag at the top of the file",
@@ -5031,7 +5032,7 @@ function renderResources(){
 }
 function renderAboutFaq(){
   $("aboutFaq").innerHTML = `<div class="sub">EVE Matrix v${APP_VERSION} — Industry &amp; Market Intelligence</div>`+
-    `<div style="margin-top:10px"><strong>Owner:</strong> Liua Ae<br><span class="sub">EVE Matrix is made for fun and shared for free. If it helps your business and you'd like to say thanks, a few ISK sent in-game to <strong>Liua Ae</strong> is always appreciated, but never expected. A friendly message along with it makes my day too!<br>Found a bug, or have an idea? Send me an in-game mail (or message) to <strong>Liua Ae</strong> and I'll take a look.</span></div>`+
+    `<div style="margin-top:10px"><strong>Owner:</strong> Liua Ae<br><span class="sub">EVE Matrix is made for fun and shared for free. If it helps your business and you'd like to say thanks, a few ISK sent in-game to <strong>Liua Ae</strong> is always appreciated, but never expected. A friendly message along with it makes my day too!<br>Found a bug, or have an idea? Send me an in-game mail (or message) to <strong>Liua Ae</strong> and I'll take a look.</span><br><span class="sub">&copy; 2026 Liua Ae. Free to use and to share, but not to modify: pass on the complete, unchanged file only (the license is on the project's GitHub page).</span></div>`+
     renderResources()+
     `<div style="margin-top:14px"><strong>Questions and answers</strong></div>`+
     `<div style="margin-top:6px"><button id="faqToggle" class="secondary">Expand all</button></div>`+
