@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- Security policy: only the app's own script runs (no inline handlers), no outside styles, fonts or frames, and connections and images only to the services the app uses. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dH7p3zhCLy4LG9KPfNnCUa0N8+n4YzLt5/vAiumUnEI='; style-src 'unsafe-inline'; img-src data: blob: https://images.evetech.net https://web.ccpgamescdn.com; connect-src https://esi.evetech.net https://login.eveonline.com https://ref-data.everef.net https://market.fuzzwork.co.uk https://raw.githubusercontent.com; font-src data:; media-src 'none'; object-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UTQOwfUjmWiRuloc/O9I9LkdlxVdEw184+AkdetKmwc='; style-src 'unsafe-inline'; img-src data: blob: https://images.evetech.net https://web.ccpgamescdn.com; connect-src https://esi.evetech.net https://login.eveonline.com https://ref-data.everef.net https://market.fuzzwork.co.uk https://raw.githubusercontent.com; font-src data:; media-src 'none'; object-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
 <!-- Contact for CCP (optional): put an email address or Discord name in content="" below. Safe to edit by hand. -->
 <meta name="contact-for-ccp" content="">
 <title>EVE Matrix</title>
@@ -238,6 +238,9 @@
   #nav_mfgprofit::before{content:"⚙️";display:inline-block;width:1.5em;font-size:12px;opacity:.85}
   #nav_mail::before{content:"✉️";display:inline-block;width:1.5em;font-size:12px;opacity:.85}
   .mailrow{padding:6px 8px;border-bottom:1px solid var(--line,rgba(128,128,128,.25));cursor:pointer}
+  .mailitem{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line,rgba(128,128,128,.25));padding-left:6px} .mailitem .mailrow{flex:1;min-width:0;border-bottom:0}
+  .mailtoast{position:fixed;right:16px;bottom:16px;z-index:60;max-width:340px;padding:10px 28px 10px 12px;border-radius:8px;border:1px solid var(--accent);background:var(--panel,#1b2230);box-shadow:0 6px 24px rgba(0,0,0,.45);cursor:pointer}
+  .mailbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:6px;border-bottom:1px solid var(--line,rgba(128,128,128,.25))}
   .mailrow:hover{background:rgba(128,128,128,.12)} .mailrow.sel{background:rgba(128,128,128,.22)}
   .mailrow.unread .mailwho,.mailrow.unread .mailsub{font-weight:700}
   .mailwho{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .mailsub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.9}
@@ -845,6 +848,7 @@
   </div>
 </div>
 
+<div id="mailToast" class="mailtoast" data-on-click="mailToastOpen" role="status" style="display:none"></div>
 <div id="page_mail" class="page">
   <h2 style="margin:0 0 8px">Mail</h2>
   <div class="panel">
@@ -4458,7 +4462,8 @@ const CHANGELOG = [
   { version:"2.62.0", date:"2026-12-24", title:"EVE Mail", changes:[
     "Important: the Mail page is off until you give it permission. Your current logins do not include mail, so log in again on the Characters page and tick the mail options under Optional extras (Read mail to see it, Send mail to write, Mark read and delete mail to tidy up). You approve them on EVE's own login screen. If you use your own Client ID instead of the built-in one, add esi-mail.read_mail.v1, esi-mail.send_mail.v1 and esi-mail.organize_mail.v1 to your app at developers.eveonline.com first",
     "New: Mail page: read your inbox, sent mail, corp and alliance mail and labels, open a mail, reply, reply all, forward and write new mail, all inside the app. It appears in the sidebar while a logged-in character has the new optional 'Read mail' permission; 'Send mail' and 'Mark read and delete mail' are separate optional permissions",
-    "New: the sidebar shows the number of unread mails (checked every 5 minutes and when you open the page)",
+    "New: Mail: a checkbox in front of every mail, 'Mark all as read' and 'Delete all' (they act on the mails shown; with a selection they become 'Mark selected as read' and 'Delete selected'). Deleting asks for confirmation first",
+    "New: the sidebar shows the number of unread mails (checked every minute and when you open the page). When new mail arrives you get a pop-up in the app, a soft sound and, if you allow it, a system notification (only while the app is open; switch off with 'notify me of new mail' on the Mail page)",
     "Security: mail is shown as plain text only (the game's HTML is stripped, links are not clickable), it is kept in memory only (not saved in the browser, not in backups), and a mail is only sent after you press the confirm button",
     "Improved: Demo mode shows a few example mails; nothing is sent from the demo",
   ]},
@@ -7854,7 +7859,7 @@ const IMPORT_CHECK = {
   json:   v=>{ try{ JSON.parse(v); return true; }catch(e){ return false; } }
 };
 const IMPORT_KEYS = {
-  flag:   "mailMarkRead fuelWarn7 fuelWarn3 fuelWarn0 fuelSound alertOn alertSound autoBasket autoMkt basketPopOpen gsHidden hideDesc hideFacNotice hideGraph hideLocalNote stockHidden stockOn updateCheck useContracts",
+  flag:   "mailNotify mailMarkRead fuelWarn7 fuelWarn3 fuelWarn0 fuelSound alertOn alertSound autoBasket autoMkt basketPopOpen gsHidden hideDesc hideFacNotice hideGraph hideLocalNote stockHidden stockOn updateCheck useContracts",
   num:    "alertDrop brokerFee salesTax stockDays lastRefresh",
   version:"seenVersion",
   slug:   "fuelVol basketBuyMode dateFmt matPriceSide numFmt ordersScope refreshMode sellSide theme timeFmt startPage profitRange",
@@ -8121,7 +8126,7 @@ if(demoMode){ demoSeed(); computeStockWarnings(); }
 // Mail is private: it is kept in memory only while the page is open. Nothing is saved in the browser's storage or in backups.
 const MAIL_READ = "esi-mail.read_mail.v1", MAIL_SEND = "esi-mail.send_mail.v1", MAIL_ORG = "esi-mail.organize_mail.v1";
 const MAIL_DEFAULT_LABELS = [{label_id:1,name:"Inbox"},{label_id:2,name:"Sent"},{label_id:4,name:"Corp"},{label_id:8,name:"Alliance"}];
-let mail = { chars:[], slot:null, label:1, labels:[], unread:{}, list:[], more:false, names:{}, lists:{}, open:null, msgs:{}, compose:null, confirmDel:false, loading:false, err:"", sending:false, run:0 };
+let mail = { chars:[], slot:null, label:1, labels:[], unread:{}, list:[], more:false, names:{}, lists:{}, open:null, msgs:{}, compose:null, confirmDel:false, sel:{}, seenMax:{}, confirmBulk:false, bulk:null, loading:false, err:"", sending:false, run:0 };
 let mailScanning = false;
 function tokenScopes(tok){ try{ return [].concat(JSON.parse(atob(String(tok).split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))).scp || []); }catch(e){ return []; } }
 function mailAccess(){ return get("mailAccess") === "1"; }
@@ -8150,9 +8155,36 @@ async function mailApi(slot, method, path, body){
   if(res.status === 204) return null;
   return res.json();
 }
-async function mailPoll(){      // the unread count in the sidebar; one small request per mail character
-  if(!mailAccess() || demoMode || document.hidden) return;
-  try{ await mailScan(); for(const c of mail.chars){ const L = await mailApi(c.slot, "GET", "/characters/"+c.id+"/mail/labels/"); mail.unread[c.slot] = (L && L.total_unread_count) || 0; } for(const k of Object.keys(mail.unread)) if(!mail.chars.some(c=>c.slot === k)) delete mail.unread[k]; updateMailBadge(); }catch(e){}
+function mailNotifyOn(){ return get("mailNotify") !== "0"; }
+function mailToast(c, items){
+  const t = $("mailToast"); if(!t) return;
+  const one = items.length === 1 ? items[0] : null;
+  t.innerHTML = '<b>✉️ '+(one ? 'New mail' : items.length+' new mails')+'</b> <span class="sub" style="margin:0">for '+escHtml(c.name)+'</span><div>'+(one ? escHtml(one.who)+': '+escHtml(one.subject) : items.slice(0,3).map(x=>escHtml(x.who)+': '+escHtml(x.subject)).join('<br>'))+'</div><div class="sub" style="margin:4px 0 0">Click to open Mail</div><button class="small secondary" data-on-click="mailToastClose" style="position:absolute;top:4px;right:4px" title="Dismiss">✕</button>';
+  t.style.display = ""; clearTimeout(mailToast.tm); mailToast.tm = setTimeout(()=>{ t.style.display = "none"; }, 20000);
+}
+function mailAnnounce(c, items){            // in-app toast + soft sound, and a system notification if the browser allows it
+  if(!items.length || !mailNotifyOn()) return;
+  mailToast(c, items);
+  try{ if(typeof playAlertSound === "function") playAlertSound(); }catch(e){}
+  try{ if(window.Notification && Notification.permission === "granted"){ const n = new Notification("EVE Mail: "+(items.length === 1 ? items[0].who : items.length+" new mails"), { body: items.slice(0,3).map(x=>x.subject).join("\n"), tag:"evematrix-mail" }); n.onclick = ()=>{ try{ window.focus(); showPage("mail"); n.close(); }catch(e){} }; } }catch(e){}
+}
+async function mailPoll(){      // unread count in the sidebar, and a notice when new mail arrives; one small request per mail character
+  if(!mailAccess() || demoMode) return;
+  try{
+    await mailScan();
+    for(const c of mail.chars){
+      const L = await mailApi(c.slot, "GET", "/characters/"+c.id+"/mail/labels/"), n = (L && L.total_unread_count) || 0, prev = mail.unread[c.slot];
+      mail.unread[c.slot] = n;
+      if(prev !== undefined && n > prev && mail.seenMax[c.slot] !== undefined){
+        const page = (await mailApi(c.slot, "GET", "/characters/"+c.id+"/mail/?labels=1")) || [], fresh = page.filter(m=>m.is_read === false && m.mail_id > mail.seenMax[c.slot]);
+        if(fresh.length){ await mailResolve(fresh); mail.seenMax[c.slot] = Math.max.apply(null, page.map(m=>m.mail_id).concat([mail.seenMax[c.slot]])); mailAnnounce(c, fresh.map(m=>({ who:mailName(m.from, "character"), subject:m.subject || "(no subject)" }))); }
+      } else if(mail.seenMax[c.slot] === undefined){          // first look: remember what is already there, so old mail does not trigger a notice
+        const page = (await mailApi(c.slot, "GET", "/characters/"+c.id+"/mail/?labels=1")) || []; mail.seenMax[c.slot] = page.length ? Math.max.apply(null, page.map(m=>m.mail_id)) : 0;
+      }
+    }
+    for(const k of Object.keys(mail.unread)) if(!mail.chars.some(c=>c.slot === k)) delete mail.unread[k];
+    updateMailBadge();
+  }catch(e){}
 }
 // ---- text safety: EVE mail bodies are a small HTML dialect. We only ever show them as plain text (nothing is executed, no link is opened or loaded).
 function mailBodyText(html){
@@ -8171,7 +8203,7 @@ async function mailResolve(items){
 }
 async function mailLoad(more){
   const c = mailChar(); if(!c) { renderMail(); return; }
-  const run = ++mail.run; mail.loading = true; mail.err = ""; renderMail();
+  const run = ++mail.run; mail.loading = true; mail.err = ""; if(!more){ mail.sel = {}; mail.confirmBulk = false; } renderMail();
   try{
     if(!more){
       const L = await mailApi(c.slot, "GET", "/characters/"+c.id+"/mail/labels/"); if(run !== mail.run) return;
@@ -8182,6 +8214,7 @@ async function mailLoad(more){
     const page = (await mailApi(c.slot, "GET", "/characters/"+c.id+"/mail/?labels="+encodeURIComponent(mail.label)+last)) || []; if(run !== mail.run) return;
     await mailResolve(page); if(run !== mail.run) return;
     mail.list = more ? mail.list.concat(page) : page; mail.more = page.length >= 50;
+    if(Number(mail.label) === 1 && !more && page.length) mail.seenMax[c.slot] = Math.max(mail.seenMax[c.slot] || 0, Math.max.apply(null, page.map(m=>m.mail_id)));
   }catch(e){ if(run !== mail.run) return; mail.err = e.message; }
   mail.loading = false; renderMail();
 }
@@ -8203,15 +8236,22 @@ function renderMail(){
   const sel = mail.chars.length > 1 ? '<select id="mailCharSel" data-on-change="mailChar">'+mail.chars.map(x=>'<option value="'+escHtml(x.slot)+'"'+(x.slot === mail.slot ? ' selected' : '')+'>'+escHtml(x.name)+'</option>').join("")+'</select> ' : '<b>'+escHtml(c.name)+'</b> ';
   top.innerHTML = sel+'<button class="secondary" data-on-click="mailRefresh"'+(mail.loading ? ' disabled' : '')+'>Refresh</button> '+
     (c.send ? '<button data-on-click="mailNew">New mail</button> ' : '<span class="sub" title="Log in again with \'Send mail\' ticked">(sending needs the \'Send mail\' permission)</span> ')+
+    '<label class="sub" style="margin-left:8px" title="A pop-up in the app, a soft sound and, if your browser allows it, a system notification. Only while the app is open."><input type="checkbox" id="mailNotify" data-on-change="mailNotifySet"'+(mailNotifyOn() ? ' checked' : '')+'> notify me of new mail</label>'+
     (c.org ? '<label class="sub" style="margin-left:8px"><input type="checkbox" id="mailMarkRead" data-on-change="mailSet"'+(mailMarkReadOn() ? ' checked' : '')+'> mark as read when opened</label>' : '')+
     '<span class="sub" style="margin-left:8px">'+(mail.loading ? 'Loading…' : '')+(mail.err ? '<span class="bad">'+escHtml(mail.err)+'</span>' : '')+'</span>';
   $("mailFolders").innerHTML = mailLabelsHtml();
   const sent = Number(mail.label) === 2;
-  $("mailList").innerHTML = (mail.list.length ? mail.list.map(m=>{
+  const selIds = mail.list.filter(m=>mail.sel[m.mail_id]).map(m=>m.mail_id), nSel = selIds.length, busy = !!mail.bulk;
+  const unreadN = mail.list.filter(m=>m.is_read === false).length;
+  const bar = c.org && mail.list.length ? '<div class="mailbar"><label title="Select all shown mails"><input type="checkbox" data-on-change="mailSelAll"'+(nSel && nSel === mail.list.length ? ' checked' : '')+(busy ? ' disabled' : '')+'></label> '+
+    (mail.confirmBulk ? '<span class="bad">Delete '+(nSel || mail.list.length)+' mail'+((nSel || mail.list.length) === 1 ? '' : 's')+' for good?</span> <button class="small" data-on-click="mailBulkDelYes">Yes, delete</button><button class="small secondary" data-on-click="mailBulkDelNo">No</button>' :
+      '<button class="small secondary" data-on-click="mailBulkRead"'+(busy || !(nSel ? selIds.some(i=>mail.list.find(m=>m.mail_id === i).is_read === false) : unreadN) ? ' disabled' : '')+'>'+(nSel ? 'Mark selected as read ('+nSel+')' : 'Mark all as read ('+unreadN+')')+'</button> <button class="small secondary" data-on-click="mailBulkDel"'+(busy ? ' disabled' : '')+'>'+(nSel ? 'Delete selected ('+nSel+')' : 'Delete all ('+mail.list.length+')')+'</button>')+
+    (mail.more && !nSel ? ' <span class="sub" style="margin:0">only the mails shown; older ones are not loaded</span>' : '')+'</div>' : '';
+  $("mailList").innerHTML = bar + (mail.list.length ? mail.list.map(m=>{
     const who = sent ? 'To: '+mailRecipText(m) : mailName(m.from, "character");
-    return '<div class="mailrow'+(m.is_read === false ? ' unread' : '')+(String(m.mail_id) === String(mail.open) ? ' sel' : '')+'" data-on-click="mailOpen" data-id="'+escHtml(m.mail_id)+'"><div class="mailwho">'+escHtml(who)+'</div><div class="mailsub">'+escHtml(m.subject || "(no subject)")+'</div><div class="sub" style="margin:0">'+escHtml(fmtDT(m.timestamp))+'</div></div>';
+    return '<div class="mailitem">'+(c.org ? '<input type="checkbox" data-on-change="mailSel" data-id="'+escHtml(m.mail_id)+'"'+(mail.sel[m.mail_id] ? ' checked' : '')+(busy ? ' disabled' : '')+' title="Select">' : '')+'<div class="mailrow'+(m.is_read === false ? ' unread' : '')+(String(m.mail_id) === String(mail.open) ? ' sel' : '')+'" data-on-click="mailOpen" data-id="'+escHtml(m.mail_id)+'"><div class="mailwho">'+escHtml(who)+'</div><div class="mailsub">'+escHtml(m.subject || "(no subject)")+'</div><div class="sub" style="margin:0">'+escHtml(fmtDT(m.timestamp))+'</div></div></div>';
   }).join("") : '<div class="sub" style="padding:8px">'+(mail.loading ? '' : 'No mail in this folder.')+'</div>')+
-    (mail.more ? '<div style="padding:6px"><button class="small secondary" data-on-click="mailMore"'+(mail.loading ? ' disabled' : '')+'>Load older mail</button></div>' : '');
+    (mail.more ? '<div style="padding:6px"><button class="small secondary" data-on-click="mailMore"'+(mail.loading || busy ? ' disabled' : '')+'>Load older mail</button></div>' : '');
   renderMailReader();
 }
 function renderMailReader(){
@@ -8310,13 +8350,41 @@ function mailReplyInit(all){
   add(m.from, "character"); if(all) (m.recipients||[]).forEach(r=>add(r.recipient_id, r.recipient_type));
   return { to:names.join("; "), subject: /^re:/i.test(m.subject||"") ? m.subject : "Re: "+(m.subject||""), body:mailQuote(m), known };
 }
+async function mailBulk(kind){
+  const c = mailChar(); if(!c || !c.org || mail.bulk) return;
+  const chosen = mail.list.filter(m=>mail.sel[m.mail_id]), base = chosen.length ? chosen : mail.list;
+  const todo = (kind === "read" ? base.filter(m=>m.is_read === false) : base).map(m=>m.mail_id); if(!todo.length) return;
+  mail.bulk = { kind, done:0, total:todo.length, failed:0 }; mail.confirmBulk = false; mail.err = "";
+  const slot = c.slot, charId = c.id, tick = ()=>{ $("mailInfo").textContent = (kind === "read" ? "Marking as read: " : "Deleting: ")+mail.bulk.done+" of "+mail.bulk.total+"…"; };
+  renderMail(); tick();
+  for(const id of todo){
+    if(mail.slot !== slot) break;
+    try{
+      if(kind === "read") await mailApi(slot, "PUT", "/characters/"+charId+"/mail/"+encodeURIComponent(id)+"/", { read:true });
+      else await mailApi(slot, "DELETE", "/characters/"+charId+"/mail/"+encodeURIComponent(id)+"/");
+      const h = mail.list.find(m=>m.mail_id === id); if(kind === "read" && h) h.is_read = true;
+      if(kind === "del"){ mail.list = mail.list.filter(m=>m.mail_id !== id); delete mail.msgs[String(id)]; if(mail.open === String(id)) mail.open = null; }
+      delete mail.sel[id];
+    }catch(e){ mail.bulk.failed++; mail.err = (kind === "read" ? "Could not mark some mails: " : "Could not delete some mails: ")+e.message; }
+    mail.bulk.done++; tick(); if(mail.bulk.done % 5 === 0) renderMail();
+  }
+  const b = mail.bulk; mail.bulk = null;
+  $("mailInfo").textContent = (kind === "read" ? "Marked " : "Deleted ")+(b.done - b.failed)+" of "+b.total+" mail"+(b.total === 1 ? "" : "s")+(kind === "read" ? " as read." : ".");
+  renderMail(); if(mail.slot === slot) mailLoad(false);
+}
 const MAIL_UI = {
+  mailSel: e=>{ const t = e && e.target; if(!t || !t.getAttribute) return; const id = t.getAttribute("data-id"); if(id === null) return; const m = mail.list.find(x=>String(x.mail_id) === id); if(!m) return; if(t.checked) mail.sel[m.mail_id] = true; else delete mail.sel[m.mail_id]; mail.confirmBulk = false; renderMail(); },
+  mailSelAll: e=>{ const on = !!(e && e.target && e.target.checked); mail.sel = {}; if(on) mail.list.forEach(m=>{ mail.sel[m.mail_id] = true; }); mail.confirmBulk = false; renderMail(); },
+  mailBulkRead: ()=>mailBulk("read"), mailBulkDel: ()=>{ if(mail.list.length && !mail.bulk){ mail.confirmBulk = true; renderMail(); } }, mailBulkDelNo: ()=>{ mail.confirmBulk = false; renderMail(); }, mailBulkDelYes: ()=>mailBulk("del"),
   mailNav: ()=>showPage("mail"),
   mailRefresh: ()=>{ mail.msgs = {}; mailLoad(false); },
   mailMore: ()=>mailLoad(true),
   mailFolder: e=>{ const b = e && e.target && e.target.closest && e.target.closest("[data-id]"); if(!b) return; mail.label = Number(b.getAttribute("data-id")); mail.open = null; mail.compose = null; mail.list = []; mailLoad(false); },
   mailOpen: e=>{ const b = e && e.target && e.target.closest && e.target.closest("[data-id]"); if(b) mailOpenOne(b.getAttribute("data-id")); },
   mailChar: e=>{ if(!e || !e.target || !e.target.value) return; mail.slot = e.target.value; mail.label = 1; mail.list = []; mail.open = null; mail.compose = null; mail.msgs = {}; mail.labels = []; mailLoad(false); },
+  mailNotifySet: e=>{ if(!e || !e.target) return; set("mailNotify", e.target.checked ? "1" : "0"); if(e.target.checked){ try{ if(window.Notification && Notification.permission === "default") Notification.requestPermission(); }catch(x){} } },
+  mailToastClose: e=>{ if(e && e.stopPropagation) e.stopPropagation(); $("mailToast").style.display = "none"; },
+  mailToastOpen: e=>{ if(e && e.target && e.target.closest && e.target.closest("button")) return; $("mailToast").style.display = "none"; showPage("mail"); },
   mailSet: e=>{ if(e && e.target) set("mailMarkRead", e.target.checked ? "1" : "0"); },
   mailNew: ()=>mailStartCompose({}),
   mailReply: ()=>{ const i = mailReplyInit(false); if(i) mailStartCompose(i); },
@@ -8346,7 +8414,7 @@ function demoMailApi(method, path, body){
     return res(DEMO_MAIL.filter(m=>(m.labels||[]).includes(Number(lab))).map(m=>({ mail_id:m.mail_id, from:m.from, is_read:m.is_read, subject:m.subject, timestamp:m.timestamp, recipients:m.recipients, labels:m.labels })));
   }, 120));
 }
-setInterval(mailPoll, 5*60000);
+setInterval(mailPoll, 60000);
 setTimeout(()=>{ try{ if(demoMode){ Object.keys(DEMO_MAIL_NAMES).forEach(k=>{ mail.names[k] = DEMO_MAIL_NAMES[k]; }); mailScan().then(()=>mailPoll()); mail.unread = { d1:2 }; updateMailBadge(); } else if(get("mailAccess") !== "0" && anyLoggedIn()) mailScan().then(mailPoll); }catch(e){} }, 3500);
 
 // Demo mode: example corp structures (made-up names; fuel dates are counted from today)
