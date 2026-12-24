@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- Security policy: only the app's own script runs (no inline handlers), no outside styles, fonts or frames, and connections and images only to the services the app uses. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-erTOAN2+6Aq6vtDYG1ID+eB6JxHf8fhcFWLna64FAHE='; style-src 'unsafe-inline'; img-src data: blob: https://images.evetech.net https://web.ccpgamescdn.com; connect-src https://esi.evetech.net https://login.eveonline.com https://ref-data.everef.net https://market.fuzzwork.co.uk https://raw.githubusercontent.com; font-src data:; media-src 'none'; object-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dH7p3zhCLy4LG9KPfNnCUa0N8+n4YzLt5/vAiumUnEI='; style-src 'unsafe-inline'; img-src data: blob: https://images.evetech.net https://web.ccpgamescdn.com; connect-src https://esi.evetech.net https://login.eveonline.com https://ref-data.everef.net https://market.fuzzwork.co.uk https://raw.githubusercontent.com; font-src data:; media-src 'none'; object-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
 <!-- Contact for CCP (optional): put an email address or Discord name in content="" below. Safe to edit by hand. -->
 <meta name="contact-for-ccp" content="">
 <title>EVE Matrix</title>
@@ -4456,7 +4456,7 @@ function renderHistoryChart(hist, label){
 // Claude maintains this list: add a new entry at the TOP of CHANGELOG for every app change.
 const CHANGELOG = [
   { version:"2.62.0", date:"2026-12-24", title:"EVE Mail", changes:[
-    "Important: to use the Mail page you must first add the three mail permissions (esi-mail.read_mail.v1, esi-mail.send_mail.v1 and esi-mail.organize_mail.v1) to your registered app at developers.eveonline.com. Without that, EVE refuses the login when you tick them. After adding them, log in again on the Characters page and tick the mail options under Optional extras",
+    "Important: the Mail page is off until you give it permission. Your current logins do not include mail, so log in again on the Characters page and tick the mail options under Optional extras (Read mail to see it, Send mail to write, Mark read and delete mail to tidy up). You approve them on EVE's own login screen. If you use your own Client ID instead of the built-in one, add esi-mail.read_mail.v1, esi-mail.send_mail.v1 and esi-mail.organize_mail.v1 to your app at developers.eveonline.com first",
     "New: Mail page: read your inbox, sent mail, corp and alliance mail and labels, open a mail, reply, reply all, forward and write new mail, all inside the app. It appears in the sidebar while a logged-in character has the new optional 'Read mail' permission; 'Send mail' and 'Mark read and delete mail' are separate optional permissions",
     "New: the sidebar shows the number of unread mails (checked every 5 minutes and when you open the page)",
     "Security: mail is shown as plain text only (the game's HTML is stripped, links are not clickable), it is kept in memory only (not saved in the browser, not in backups), and a mail is only sent after you press the confirm button",
