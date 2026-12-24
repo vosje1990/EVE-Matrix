@@ -9,7 +9,8 @@ A free tool for industrialists and corporations. One HTML file, no install, no a
 - **Blueprints ranked by real profit**: profit per run, per hour and as a margin, with every material priced across Jita, Amarr, Dodixie, Rens and Hek.
 - **Production planner**: add runs to the basket and get the full shopping list, with cheapest-region totals.
 - **Real job history**: job cost, materials and cost per unit for every build, and what each sale actually earned after tax and fees.
-- **Corp Structures**: fuel left, state and services at a glance.
+- **Corp Structures**: fuel left, state and services at a glance, with fuel warnings (7 days, 3 days, out of fuel) on the Dashboard.
+- **EVE Mail**: read, reply and write mail without leaving the app (optional permissions; mail is never stored).
 - **Corp Finances**: rent, taxes, fees and income from your corp wallet.
 - **Stock warnings** before you run out of materials, market browser, five faction themes, backups.
 

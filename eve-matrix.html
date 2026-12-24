@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- Security policy: only the app's own script runs (no inline handlers), no outside styles, fonts or frames, and connections and images only to the services the app uses. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-V5vzhe9OjLDeMhO37IRnKZuQ1Z6zCpbTnGjLVc1NpW0='; style-src 'unsafe-inline'; img-src data: blob: https://images.evetech.net https://web.ccpgamescdn.com; connect-src https://esi.evetech.net https://login.eveonline.com https://ref-data.everef.net https://market.fuzzwork.co.uk https://raw.githubusercontent.com; font-src data:; media-src 'none'; object-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-I4HH/m+rJov3WppV+sV0KZjTEXmRBVSBxdgRrKPMvTs='; style-src 'unsafe-inline'; img-src data: blob: https://images.evetech.net https://web.ccpgamescdn.com; connect-src https://esi.evetech.net https://login.eveonline.com https://ref-data.everef.net https://market.fuzzwork.co.uk https://raw.githubusercontent.com; font-src data:; media-src 'none'; object-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
 <!-- Contact for CCP (optional): put an email address or Discord name in content="" below. Safe to edit by hand. -->
 <meta name="contact-for-ccp" content="">
 <title>EVE Matrix</title>
@@ -235,6 +235,12 @@
   #nav_jobs::before{content:"🏭";display:inline-block;width:1.5em;font-size:12px;opacity:.85}
   #nav_transactions::before{content:"🧾";display:inline-block;width:1.5em;font-size:12px;opacity:.85}
   #nav_mfgprofit::before{content:"⚙️";display:inline-block;width:1.5em;font-size:12px;opacity:.85}
+  #nav_mail::before{content:"✉️";display:inline-block;width:1.5em;font-size:12px;opacity:.85}
+  .mailrow{padding:6px 8px;border-bottom:1px solid var(--line,rgba(128,128,128,.25));cursor:pointer}
+  .mailrow:hover{background:rgba(128,128,128,.12)} .mailrow.sel{background:rgba(128,128,128,.22)}
+  .mailrow.unread .mailwho,.mailrow.unread .mailsub{font-weight:700}
+  .mailwho{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .mailsub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.9}
+  .mailbody{white-space:pre-wrap;word-break:break-word;font:inherit;margin:0;padding:8px;border:1px solid rgba(128,128,128,.25);border-radius:6px;max-height:55vh;overflow:auto}
   #nav_structures::before{content:"\265C\FE0E";display:inline-block;width:18px;font-size:14px;line-height:1;text-align:center;vertical-align:-1px;opacity:.85}
   #nav_corpfin::before{content:"🏦";display:inline-block;width:1.5em;font-size:12px;opacity:.85}
   #nav_tradeprofit::before{content:"💱";display:inline-block;width:1.5em;font-size:12px;opacity:.85}
@@ -330,6 +336,7 @@
     <button id="nav_basket" data-on-click="h6">Basket</button>
     <button id="nav_inventory" data-on-click="h7">Inventory</button>
     <button id="nav_orders" data-on-click="h8">Market Orders <span class="navbadge" id="navOrdersBadge" style="display:none;background:var(--bad);color:#fff" title="Orders that are undercut or outbid"></span></button>
+    <button id="nav_mail" style="display:none" data-on-click="mailNav" title="Shown only while a logged-in character has the 'Read mail' permission">Mail <span class="navbadge" id="navMailBadge" style="display:none" title="Unread mails"></span></button>
     <button id="nav_structures" style="display:none" data-on-click="structNav" title="Shown only while a logged-in character can read your corporation's structures">Corp Structures</button>
   </div>
   <div class="navgroup">
@@ -434,7 +441,7 @@
         <li>Go to <a href="https://developers.eveonline.com" target="_blank" style="color:var(--accent)">developers.eveonline.com</a> → Manage Applications → Create New Application.</li>
         <li>Connection Type: <strong>Authentication & API Access</strong>.</li>
         <li>Scopes: <code>esi-corporations.read_blueprints.v1</code>, <code>esi-wallet.read_corporation_wallets.v1</code>, <code>esi-assets.read_corporation_assets.v1</code>, <code>esi-wallet.read_character_wallet.v1</code>, <code>esi-characters.read_blueprints.v1</code>, <code>esi-assets.read_assets.v1</code>, <code>esi-location.read_ship_type.v1</code>, <code>esi-ui.write_waypoint.v1</code>, <code>esi-industry.read_character_jobs.v1</code>, <code>esi-industry.read_corporation_jobs.v1</code>, <code>esi-markets.read_character_orders.v1</code>, <code>esi-markets.read_corporation_orders.v1</code>, <code>esi-universe.read_structures.v1</code>, <code>esi-markets.structure_markets.v1</code>, <code>esi-location.read_location.v1</code>, <code>esi-ui.open_window.v1</code></li>
-        <li>Optional scopes (you tick them when you log in; add them to the registered app first, or EVE refuses the login): <code>esi-contracts.read_character_contracts.v1</code>, <code>esi-contracts.read_corporation_contracts.v1</code> and, for the Corp Structures page, <code>esi-corporations.read_structures.v1</code></li>
+        <li>Optional scopes (you tick them when you log in; add them to the registered app first, or EVE refuses the login): <code>esi-contracts.read_character_contracts.v1</code>, <code>esi-contracts.read_corporation_contracts.v1</code> for the Corp Structures page, <code>esi-corporations.read_structures.v1</code> and, for the Mail page, <code>esi-mail.read_mail.v1</code>, <code>esi-mail.send_mail.v1</code> and <code>esi-mail.organize_mail.v1</code></li>
         <li>Callback URL: any https URL you don't need to control, e.g. <code>https://localhost/callback</code>. After you authorize, EVE redirects there — the page itself will fail to load, that's fine. Copy the full address from your browser's address bar (it contains <code>?code=...</code>), then paste it in the box on the Characters page: the login finishes by itself.</li>
         <li>Save, copy the Client ID below. To make it the shared default for everyone using this file, put it in the SHARED_CLIENT_ID / SHARED_REDIRECT_URI constants near the top of the script section instead of just entering it here, so it's saved into the file itself rather than only this browser.</li>
       </ol>
@@ -834,6 +841,20 @@
     <span class="sub">The structures your corporation owns, with the days of fuel left. This page is only shown while a logged-in character can read them: the character needs a role such as Station Manager or Director, and the 'Corp structures' permission (tick it under Optional extras when you log in). EVE updates this list about once an hour; the fuel date is the day the structure runs out of fuel.</span>
     <div class="flex" id="structCards" style="margin-top:8px"></div>
     <div id="structList" style="margin-top:10px;overflow-x:auto"></div>
+  </div>
+</div>
+
+<div id="page_mail" class="page">
+  <h2 style="margin:0 0 8px">Mail</h2>
+  <div class="panel">
+    <div id="mailTop" style="margin-bottom:6px"></div>
+    <div id="mailInfo" class="sub" style="margin:0 0 6px"></div>
+    <div id="mailFolders" class="flex" style="gap:6px;flex-wrap:wrap;margin-bottom:8px"></div>
+    <div class="flex" style="gap:10px;align-items:flex-start;flex-wrap:wrap">
+      <div id="mailList" style="flex:1 1 280px;max-width:420px;max-height:65vh;overflow:auto;border:1px solid rgba(128,128,128,.25);border-radius:6px"></div>
+      <div style="flex:2 1 380px;min-width:300px"><div id="mailRead"></div><div id="mailComposeBox" style="display:none"></div></div>
+    </div>
+    <span class="sub" style="display:block;margin-top:8px">Your EVE mail, read and written through EVE's own interface (ESI). Mail is only kept in memory while this page is open: it is not saved in the browser and not included in backups. Needs the optional permissions under Optional extras when you log in: 'Read mail' for this page, 'Send mail' to write, 'Mark read and delete mail' to mark and delete.</span>
   </div>
 </div>
 
@@ -1256,7 +1277,10 @@ const SCOPE_INFO = [
   { g:"Your corporation (needs corp roles in game)", id:"esi-markets.read_corporation_orders.v1", t:"Corp market orders", what:"Your corp's open orders and undercut warnings.", off:"Corp orders don't show on the Market Orders page." },
   { g:"Optional extras", id:"esi-contracts.read_character_contracts.v1", t:"Your contracts", optIn:true, what:"Your finished item-exchange contracts: the price of blueprint copies you bought, and items traded by contract for the trading profit.", off:"Blueprint copy prices and contract trades aren't included." },
   { g:"Optional extras", id:"esi-corporations.read_structures.v1", t:"Corp structures", optIn:true, what:"The structures your corporation owns: name, system, state, services and the days of fuel left. Adds the Corp Structures page, which only shows while a logged-in character can read them. Needs a corp role such as Station Manager or Director.", off:"No Corp Structures page." },
-  { g:"Optional extras", id:"esi-contracts.read_corporation_contracts.v1", t:"Corp contracts", optIn:true, what:"The same, for contracts made by your corporation.", off:"Corp contract prices and trades aren't included." }
+  { g:"Optional extras", id:"esi-contracts.read_corporation_contracts.v1", t:"Corp contracts", optIn:true, what:"The same, for contracts made by your corporation.", off:"Corp contract prices and trades aren't included." },
+  { g:"Optional extras", id:"esi-mail.read_mail.v1", t:"Read your EVE mail", optIn:true, what:"Adds the Mail page: your inbox, sent mail, corp and alliance mail and your labels, plus the unread count in the sidebar. Mail is only kept in memory while the page is open.", off:"There is no Mail page." },
+  { g:"Optional extras", id:"esi-mail.send_mail.v1", t:"Send EVE mail", optIn:true, what:"Lets you write, reply to and forward mail from the Mail page. Nothing is sent until you press the confirm button.", off:"The Mail page is read-only." },
+  { g:"Optional extras", id:"esi-mail.organize_mail.v1", t:"Mark read and delete mail", optIn:true, what:"Marks a mail as read when you open it, and lets you delete mails from the Mail page.", off:"Mail stays unread after you open it, and cannot be deleted from the app." },
 ];
 const SCOPES = SCOPE_INFO.filter(i=>!i.optIn).map(i=>i.id).join(" ");
 function defaultScopes(){ return SCOPE_INFO.filter(i=>!i.optIn || useContracts()).map(i=>i.id); }
@@ -1284,9 +1308,9 @@ function fmtMoney(n){ return (Number(n)||0).toLocaleString(numLocale(), {minimum
 function fmtQty(n){ return (Number(n)||0).toLocaleString(numLocale()); }
 
 // ---------- page navigation ----------
-const PAGE_ORDER = ["updates","dashboard","blueprints","basket","inventory","orders","structures","jobs","transactions","mfgprofit","tradeprofit","corpfin","market","costindex","characters","settings","setup","diagnostics","about"];
-const LOGIN_PAGES = ["dashboard","blueprints","basket","inventory","structures","jobs","transactions","mfgprofit","tradeprofit","corpfin","orders"];
-const PAGE_TITLES = {dashboard:"Dashboard",blueprints:"Blueprints",basket:"Basket",inventory:"Inventory",jobs:"Industry Jobs",transactions:"Transactions",mfgprofit:"Manufacturing Profits",tradeprofit:"Trading Profits",corpfin:"Corp Finances",orders:"Market Orders",structures:"Corp Structures"};
+const PAGE_ORDER = ["updates","dashboard","blueprints","basket","inventory","orders","mail","structures","jobs","transactions","mfgprofit","tradeprofit","corpfin","market","costindex","characters","settings","setup","diagnostics","about"];
+const LOGIN_PAGES = ["dashboard","blueprints","basket","inventory","mail","structures","jobs","transactions","mfgprofit","tradeprofit","corpfin","orders"];
+const PAGE_TITLES = {dashboard:"Dashboard",blueprints:"Blueprints",basket:"Basket",inventory:"Inventory",jobs:"Industry Jobs",transactions:"Transactions",mfgprofit:"Manufacturing Profits",tradeprofit:"Trading Profits",corpfin:"Corp Finances",orders:"Market Orders",mail:"Mail",structures:"Corp Structures"};
 // The menu follows the page; when it is taller than the window it scrolls with the page until its bottom shows, then stays put.
 function fitSidebar(){
   const sb = document.querySelector(".sidebar"); if(!sb) return;
@@ -1313,6 +1337,7 @@ function showPage(name, fromNav){
   setTimeout(()=>{ Object.keys(DT).forEach(k=>{ if(DT[k].opts && DT[k].opts.fitText) fitDtText($(DT[k].wrapId)); }); }, 0);
   if(gated){ $("loginRequiredFor").textContent = PAGE_TITLES[name] || name; return; }
   if(name==="market"){ initMarket(); autoFillJumpFrom(false); }
+  if(name==="mail") openMail();
   if(name==="costindex") openCostIdx();
   if(name==="basket") renderBasket();
   if(name==="settings"){ renderThemeCards(); renderGankSettings(); }
@@ -1764,6 +1789,7 @@ async function finishLoginInner(){
   loginPending = false; del("verifier_"+slot); del("state_"+slot);
   $("pasteUrl").value = "";
   renderCharacters();
+  try{ mailScan(); }catch(e){}
 }
 
 const tokenPending = {};
@@ -4428,6 +4454,12 @@ function renderHistoryChart(hist, label){
 // Versioning: small fix = x.y.Z, medium feature = x.Y.0, really big update = X.0.0.
 // Claude maintains this list: add a new entry at the TOP of CHANGELOG for every app change.
 const CHANGELOG = [
+  { version:"2.62.0", date:"2026-12-24", title:"EVE Mail", changes:[
+    "New: Mail page: read your inbox, sent mail, corp and alliance mail and labels, open a mail, reply, reply all, forward and write new mail, all inside the app. It appears in the sidebar while a logged-in character has the new optional 'Read mail' permission; 'Send mail' and 'Mark read and delete mail' are separate optional permissions",
+    "New: the sidebar shows the number of unread mails (checked every 5 minutes and when you open the page)",
+    "Security: mail is shown as plain text only (the game's HTML is stripped, links are not clickable), it is kept in memory only (not saved in the browser, not in backups), and a mail is only sent after you press the confirm button",
+    "Improved: Demo mode shows a few example mails; nothing is sent from the demo",
+  ]},
   { version:"2.61.0", date:"2026-12-20", title:"History stored in IndexedDB, activity log, backup and dashboard fixes", changes:[
     "Security: names from EVE (items, characters, stations, structures, systems) are cleaned when they arrive and escaped where they are shown. A hostile-name test found a few places that showed a name without escaping; the browser's security policy had already blocked it from running, now the names are also plain text there. A backup file that contains login tokens now shows a warning before it is imported",
     "Fixed: Refresh: a character without corporation data (for example someone in an NPC corporation with only personal blueprints) can now refresh; before, the app demanded a character with 'use for corp data'",
@@ -5004,6 +5036,10 @@ const FAQ_GROUPS = [
 [
 "Corp Finances shows no recent income. Why?",
 "Corp Finances counts what your corp's wallet journal shows for rent, facility tax, reprocessing tax and similar fees. EVE only hands out about the last 30 days, and a character needs a wallet role (Accountant, Junior Accountant or Director) in the corp. At the bottom of the page a line shows the newest corp wallet entry the last refresh received, the newest one that was counted, and which other incoming entries were not counted as income. If the newest entry is old, the character has no access or EVE returned nothing; if entries are listed as not counted, send me that line. Diagnostics shows failed requests and the activity log says if saving was a problem."
+],
+[
+"Can I read and send EVE mail in the app?",
+"Yes, on the Mail page. It needs the optional permissions 'Read mail', 'Send mail' and 'Mark read and delete mail' (tick them under Optional extras when you log in; they must be added to the registered app first). Mail is shown as plain text, only kept in memory while the page is open (not saved, not in backups), and nothing is sent until you press the confirm button. The sidebar shows the unread count.",
 ],
 [
 "What is the Corp Structures page, and why can't I see it?",
@@ -7816,7 +7852,7 @@ const IMPORT_CHECK = {
   json:   v=>{ try{ JSON.parse(v); return true; }catch(e){ return false; } }
 };
 const IMPORT_KEYS = {
-  flag:   "fuelWarn7 fuelWarn3 fuelWarn0 fuelSound alertOn alertSound autoBasket autoMkt basketPopOpen gsHidden hideDesc hideFacNotice hideGraph hideLocalNote stockHidden stockOn updateCheck useContracts",
+  flag:   "mailMarkRead fuelWarn7 fuelWarn3 fuelWarn0 fuelSound alertOn alertSound autoBasket autoMkt basketPopOpen gsHidden hideDesc hideFacNotice hideGraph hideLocalNote stockHidden stockOn updateCheck useContracts",
   num:    "alertDrop brokerFee salesTax stockDays lastRefresh",
   version:"seenVersion",
   slug:   "fuelVol basketBuyMode dateFmt matPriceSide numFmt ordersScope refreshMode sellSide theme timeFmt startPage profitRange",
@@ -8078,6 +8114,239 @@ initFacilityUI();
 kvGet("adjprices").then(c=>{ if(c) adjPrice = c.map; });
 loadSnapshot().then(()=>{ try{ computeStockWarnings(); }catch(e){} });
 if(demoMode){ demoSeed(); computeStockWarnings(); }
+// ================= EVE MAIL =================
+// Read and send EVE mail through ESI. Needs the optional permissions 'Read mail' (the page), 'Send mail' and 'Mark read and delete mail'.
+// Mail is private: it is kept in memory only while the page is open. Nothing is saved in the browser's storage or in backups.
+const MAIL_READ = "esi-mail.read_mail.v1", MAIL_SEND = "esi-mail.send_mail.v1", MAIL_ORG = "esi-mail.organize_mail.v1";
+const MAIL_DEFAULT_LABELS = [{label_id:1,name:"Inbox"},{label_id:2,name:"Sent"},{label_id:4,name:"Corp"},{label_id:8,name:"Alliance"}];
+let mail = { chars:[], slot:null, label:1, labels:[], unread:{}, list:[], more:false, names:{}, lists:{}, open:null, msgs:{}, compose:null, confirmDel:false, loading:false, err:"", sending:false, run:0 };
+let mailScanning = false;
+function tokenScopes(tok){ try{ return [].concat(JSON.parse(atob(String(tok).split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))).scp || []); }catch(e){ return []; } }
+function mailAccess(){ return get("mailAccess") === "1"; }
+function updateMailNav(){ const b = $("nav_mail"); if(b) b.style.display = mailAccess() ? "" : "none"; if(!mailAccess() && curPage === "mail" && b) showPage("dashboard"); }
+function updateMailBadge(){ const b = $("navMailBadge"); if(!b) return; const n = Object.keys(mail.unread).reduce((a,k)=>a+(Number(mail.unread[k])||0),0); b.textContent = n > 99 ? "99+" : n; b.style.display = n ? "" : "none"; }
+function mailChar(){ return mail.chars.find(c=>c.slot === mail.slot) || null; }
+async function mailScan(){
+  if(mailScanning) return; mailScanning = true;
+  try{
+    const chars = [];
+    for(const s of getSlots()){
+      if(!get("refresh_"+s)) continue;
+      let sc; try{ sc = demoMode ? [MAIL_READ, MAIL_SEND, MAIL_ORG] : tokenScopes(await accessToken(s)); }catch(e){ continue; }
+      if(!sc.includes(MAIL_READ)) continue;
+      chars.push({ slot:String(s), id:get("charid_"+s), name:get("name_"+s) || s, send:sc.includes(MAIL_SEND), org:sc.includes(MAIL_ORG) });
+    }
+    mail.chars = chars; set("mailAccess", chars.length ? "1" : "0");
+    if(!chars.some(c=>c.slot === mail.slot)) mail.slot = chars[0] ? chars[0].slot : null;
+  } finally { mailScanning = false; updateMailNav(); }
+}
+async function mailApi(slot, method, path, body){
+  if(demoMode) return demoMailApi(method, path, body);
+  const tok = await accessToken(slot);
+  const res = await esiLimit(()=>fetch(ESI+path, { method, headers:Object.assign({ Authorization:"Bearer "+tok }, body ? {"Content-Type":"application/json"} : {}), body: body ? JSON.stringify(body) : undefined }));
+  if(!res.ok){ let t = ""; try{ t = await res.text(); }catch(e){} let m = t; try{ m = JSON.parse(t).error || t; }catch(e){} throw new Error(res.status+" "+String(m).slice(0,200)); }
+  if(res.status === 204) return null;
+  return res.json();
+}
+async function mailPoll(){      // the unread count in the sidebar; one small request per mail character
+  if(!mailAccess() || demoMode || document.hidden) return;
+  try{ await mailScan(); for(const c of mail.chars){ const L = await mailApi(c.slot, "GET", "/characters/"+c.id+"/mail/labels/"); mail.unread[c.slot] = (L && L.total_unread_count) || 0; } for(const k of Object.keys(mail.unread)) if(!mail.chars.some(c=>c.slot === k)) delete mail.unread[k]; updateMailBadge(); }catch(e){}
+}
+// ---- text safety: EVE mail bodies are a small HTML dialect. We only ever show them as plain text (nothing is executed, no link is opened or loaded).
+function mailBodyText(html){
+  let s = String(html == null ? "" : html).replace(/<(script|style)[^>]*>[\s\S]*?<\/\1\s*>/gi, "").replace(/<br\s*\/?>/gi, "\n").replace(/<\/(p|div|li|tr)>/gi, "\n").replace(/<[^>]*>/g, "").replace(/</g, "&lt;");   // tags are removed with text rules; the parser below is only used to turn &amp; &quot; ... back into characters
+  let t = ""; try{ t = new DOMParser().parseFromString("<!doctype html><body>"+s, "text/html").body.textContent || ""; }catch(e){ t = s; }
+  return t.replace(/\r/g, "").replace(/\n{4,}/g, "\n\n\n").trim();
+}
+function mailName(id, type){
+  if(type === "mailing_list") return mail.lists[id] || ("Mailing list "+id);
+  return mail.names[id] || ("#"+id);
+}
+async function mailResolve(items){
+  const ids = []; items.forEach(m=>{ if(m.from) ids.push(Number(m.from)); (m.recipients||[]).forEach(r=>{ if(r.recipient_type !== "mailing_list") ids.push(Number(r.recipient_id)); }); });
+  const need = ids.filter(i=>i && mail.names[i] === undefined); if(!need.length) return;
+  try{ const n = await resolveNames(need); Object.keys(n).forEach(k=>{ mail.names[k] = scrubName(n[k]); }); }catch(e){}
+}
+async function mailLoad(more){
+  const c = mailChar(); if(!c) { renderMail(); return; }
+  const run = ++mail.run; mail.loading = true; mail.err = ""; renderMail();
+  try{
+    if(!more){
+      const L = await mailApi(c.slot, "GET", "/characters/"+c.id+"/mail/labels/"); if(run !== mail.run) return;
+      mail.labels = (L && L.labels && L.labels.length) ? L.labels : MAIL_DEFAULT_LABELS; mail.unread[c.slot] = (L && L.total_unread_count) || 0; updateMailBadge();
+      try{ const ml = await mailApi(c.slot, "GET", "/characters/"+c.id+"/mail/lists/"); (ml||[]).forEach(x=>{ mail.lists[x.mailing_list_id] = scrubName(x.name); }); }catch(e){}
+    }
+    const last = more && mail.list.length ? "&last_mail_id="+Math.min.apply(null, mail.list.map(m=>m.mail_id)) : "";
+    const page = (await mailApi(c.slot, "GET", "/characters/"+c.id+"/mail/?labels="+encodeURIComponent(mail.label)+last)) || []; if(run !== mail.run) return;
+    await mailResolve(page); if(run !== mail.run) return;
+    mail.list = more ? mail.list.concat(page) : page; mail.more = page.length >= 50;
+  }catch(e){ if(run !== mail.run) return; mail.err = e.message; }
+  mail.loading = false; renderMail();
+}
+async function openMail(){
+  if(!mail.chars.length) await mailScan();
+  if(!mail.slot){ renderMail(); return; }
+  renderMail(); mailLoad(false);
+}
+function mailMarkReadOn(){ return get("mailMarkRead") !== "0"; }
+function mailLabelsHtml(){
+  const L = mail.labels.length ? mail.labels : MAIL_DEFAULT_LABELS;
+  return L.map(l=>'<button class="small'+(Number(l.label_id) === Number(mail.label) ? '' : ' secondary')+'" data-on-click="mailFolder" data-id="'+escHtml(l.label_id)+'">'+escHtml(l.name)+(l.unread_count ? ' <span class="navbadge" style="margin-left:2px">'+escHtml(l.unread_count)+'</span>' : '')+'</button>').join(" ");
+}
+function mailRecipText(m){ return (m.recipients||[]).map(r=>mailName(r.recipient_id, r.recipient_type)).join(", "); }
+function renderMail(){
+  const top = $("mailTop"); if(!top) return;
+  const c = mailChar();
+  if(!c){ top.innerHTML = '<span class="sub">No logged-in character has the \'Read mail\' permission. Log in again on the Characters page and tick the mail permissions under Optional extras. They must also be added to the registered app first.</span>'; $("mailFolders").innerHTML = ""; $("mailList").innerHTML = ""; $("mailRead").innerHTML = ""; return; }
+  const sel = mail.chars.length > 1 ? '<select id="mailCharSel" data-on-change="mailChar">'+mail.chars.map(x=>'<option value="'+escHtml(x.slot)+'"'+(x.slot === mail.slot ? ' selected' : '')+'>'+escHtml(x.name)+'</option>').join("")+'</select> ' : '<b>'+escHtml(c.name)+'</b> ';
+  top.innerHTML = sel+'<button class="secondary" data-on-click="mailRefresh"'+(mail.loading ? ' disabled' : '')+'>Refresh</button> '+
+    (c.send ? '<button data-on-click="mailNew">New mail</button> ' : '<span class="sub" title="Log in again with \'Send mail\' ticked">(sending needs the \'Send mail\' permission)</span> ')+
+    (c.org ? '<label class="sub" style="margin-left:8px"><input type="checkbox" id="mailMarkRead" data-on-change="mailSet"'+(mailMarkReadOn() ? ' checked' : '')+'> mark as read when opened</label>' : '')+
+    '<span class="sub" style="margin-left:8px">'+(mail.loading ? 'Loading…' : '')+(mail.err ? '<span class="bad">'+escHtml(mail.err)+'</span>' : '')+'</span>';
+  $("mailFolders").innerHTML = mailLabelsHtml();
+  const sent = Number(mail.label) === 2;
+  $("mailList").innerHTML = (mail.list.length ? mail.list.map(m=>{
+    const who = sent ? 'To: '+mailRecipText(m) : mailName(m.from, "character");
+    return '<div class="mailrow'+(m.is_read === false ? ' unread' : '')+(String(m.mail_id) === String(mail.open) ? ' sel' : '')+'" data-on-click="mailOpen" data-id="'+escHtml(m.mail_id)+'"><div class="mailwho">'+escHtml(who)+'</div><div class="mailsub">'+escHtml(m.subject || "(no subject)")+'</div><div class="sub" style="margin:0">'+escHtml(fmtDT(m.timestamp))+'</div></div>';
+  }).join("") : '<div class="sub" style="padding:8px">'+(mail.loading ? '' : 'No mail in this folder.')+'</div>')+
+    (mail.more ? '<div style="padding:6px"><button class="small secondary" data-on-click="mailMore"'+(mail.loading ? ' disabled' : '')+'>Load older mail</button></div>' : '');
+  renderMailReader();
+}
+function renderMailReader(){
+  const box = $("mailRead"), cbox = $("mailComposeBox"); if(!box) return;
+  cbox.style.display = mail.compose ? "" : "none"; box.style.display = mail.compose ? "none" : "";
+  if(mail.compose) return;
+  const c = mailChar(), m = mail.open && mail.msgs[mail.open];
+  if(!m){ box.innerHTML = '<div class="sub" style="padding:10px">Select a mail to read it.</div>'; return; }
+  if(m.loading){ box.innerHTML = '<div class="sub" style="padding:10px">Loading…</div>'; return; }
+  if(m.err){ box.innerHTML = '<div class="bad" style="padding:10px">'+escHtml(m.err)+'</div>'; return; }
+  box.innerHTML = '<div style="padding:10px"><h3 style="margin:0 0 4px">'+escHtml(m.subject || "(no subject)")+'</h3>'+
+    '<div class="sub" style="margin:0">From <b>'+escHtml(mailName(m.from, "character"))+'</b> · '+escHtml(fmtDT(m.timestamp))+'</div>'+
+    '<div class="sub" style="margin:0 0 8px">To '+escHtml(mailRecipText(m))+'</div>'+
+    '<div class="flex" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">'+(c.send ? '<button class="small" data-on-click="mailReply">Reply</button><button class="small secondary" data-on-click="mailReplyAll">Reply all</button><button class="small secondary" data-on-click="mailFwd">Forward</button>' : '')+
+    (c.org ? (mail.confirmDel ? '<span class="bad">Delete this mail for good?</span> <button class="small" data-on-click="mailDelYes">Yes, delete</button><button class="small secondary" data-on-click="mailDelNo">No</button>' : '<button class="small secondary" data-on-click="mailDel">Delete</button>') : '')+'</div>'+
+    '<pre class="mailbody">'+escHtml(m.text)+'</pre>'+
+    '<div class="sub" style="margin-top:6px">Mail is shown as plain text. Links in it are not clickable, so nothing in a mail can open a page by itself.</div></div>';
+}
+async function mailOpenOne(id){
+  const c = mailChar(); if(!c) return;
+  mail.open = String(id); mail.confirmDel = false; mail.compose = null;
+  const hdr = mail.list.find(x=>String(x.mail_id) === String(id)) || {};
+  if(!mail.msgs[mail.open]) mail.msgs[mail.open] = { loading:true };
+  renderMail();
+  if(mail.msgs[mail.open].loading){
+    try{
+      const d = await mailApi(c.slot, "GET", "/characters/"+c.id+"/mail/"+encodeURIComponent(id)+"/");
+      mail.msgs[String(id)] = { id:String(id), subject:d.subject, from:d.from, timestamp:d.timestamp, recipients:d.recipients||[], labels:d.labels||[], text:mailBodyText(d.body) };
+      await mailResolve([{ from:d.from, recipients:d.recipients }]);
+    }catch(e){ mail.msgs[String(id)] = { err:e.message }; }
+  }
+  if(mail.open !== String(id)) return;
+  renderMail();
+  if(c.org && mailMarkReadOn() && hdr.is_read === false){          // like the game: opening a mail marks it read
+    try{ await mailApi(c.slot, "PUT", "/characters/"+c.id+"/mail/"+encodeURIComponent(id)+"/", { read:true }); hdr.is_read = true; mail.unread[c.slot] = Math.max(0, (mail.unread[c.slot]||0)-1); updateMailBadge(); renderMail(); }catch(e){}
+  }
+}
+// ---- writing
+function mailQuote(m){ return "\n\n--- "+mailName(m.from, "character")+" wrote on "+fmtDT(m.timestamp)+" ---\n"+m.text; }
+function mailStartCompose(init){
+  const c = mailChar(); if(!c || !c.send) return;
+  mail.compose = { known:init.known || {}, pending:null, err:"" };
+  renderMailCompose(init); renderMail();
+}
+function renderMailCompose(init){
+  const box = $("mailComposeBox");
+  box.innerHTML = '<div style="padding:10px"><h3 style="margin:0 0 6px">New mail</h3>'+
+    '<label class="sub" style="display:block;margin:0">To (names separated by ; )</label><input type="text" id="mailTo" style="width:100%" value="'+escHtml(init.to || "")+'" autocomplete="off">'+
+    '<label class="sub" style="display:block;margin:6px 0 0">Subject</label><input type="text" id="mailSubj" style="width:100%" maxlength="1000" value="'+escHtml(init.subject || "")+'" autocomplete="off">'+
+    '<label class="sub" style="display:block;margin:6px 0 0">Message (plain text)</label><textarea id="mailBodyIn" rows="12" maxlength="10000" style="width:100%">'+escHtml(init.body || "")+'</textarea>'+
+    '<div id="mailSendArea" style="margin-top:8px"></div></div>';
+  mailSendArea();
+}
+function mailSendArea(){
+  const a = $("mailSendArea"); if(!a || !mail.compose) return; const p = mail.compose.pending;
+  if(p){ a.innerHTML = '<div class="panel" style="margin:0 0 8px"><b>Send this mail as '+escHtml((mailChar()||{}).name)+'?</b><div class="sub" style="margin:4px 0 0">To: '+p.labels.map(escHtml).join(", ")+'<br>Subject: '+escHtml(p.subject)+'</div></div><button data-on-click="mailSendGo"'+(mail.sending ? ' disabled' : '')+'>'+(mail.sending ? 'Sending…' : 'Yes, send it')+'</button> <button class="secondary" data-on-click="mailSendBack"'+(mail.sending ? ' disabled' : '')+'>Back</button>'; }
+  else { a.innerHTML = '<button data-on-click="mailSendCheck">Send…</button> <button class="secondary" data-on-click="mailCancel">Cancel</button>'+(mail.compose.err ? ' <span class="bad">'+escHtml(mail.compose.err)+'</span>' : ''); }
+}
+async function mailSendCheck(){
+  const c = mailChar(); if(!c || !mail.compose) return;
+  const names = $("mailTo").value.split(/[;\n]/).map(x=>x.trim()).filter(Boolean), subject = $("mailSubj").value.trim(), body = $("mailBodyIn").value;
+  const fail = m=>{ mail.compose.err = m; mailSendArea(); };
+  if(!names.length) return fail("Add at least one recipient.");
+  if(names.length > 50) return fail("EVE allows at most 50 recipients.");
+  if(!subject) return fail("Add a subject.");
+  if(!body.trim()) return fail("The message is empty.");
+  mail.compose.err = ""; $("mailSendArea").innerHTML = '<span class="sub">Looking up the recipients…</span>';
+  const rec = [], labels = [], unknown = [], seen = new Set(), todo = [];
+  names.forEach(n=>{ const k = n.toLowerCase(); if(seen.has(k)) return; seen.add(k); const kn = mail.compose.known[k]; if(kn){ rec.push({ recipient_id:kn.id, recipient_type:kn.type }); labels.push(n+" ("+kn.type.replace("_"," ")+")"); } else todo.push(n); });
+  if(todo.length){
+    try{
+      const d = demoMode ? { characters: todo.map((n,i)=>({ id:90000100+i, name:n })) } : await (async()=>{ const r = await fetch(ESI+"/universe/ids/", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(todo) }); if(!r.ok) throw new Error("name lookup failed ("+r.status+")"); return r.json(); })();
+      const map = {}; [["characters","character"],["corporations","corporation"],["alliances","alliance"]].forEach(([k,t])=>(d[k]||[]).forEach(x=>{ const kk = String(x.name).toLowerCase(); if(!map[kk]) map[kk] = { id:x.id, type:t }; }));
+      todo.forEach(n=>{ const h = map[n.toLowerCase()]; if(h){ rec.push({ recipient_id:h.id, recipient_type:h.type }); labels.push(n+" ("+h.type+")"); } else unknown.push(n); });
+    }catch(e){ return fail("Could not look up the recipients: "+e.message); }
+  }
+  if(unknown.length) return fail("Not found in EVE: "+unknown.join(", ")+". Names must be exact (character, corporation or alliance).");
+  mail.compose.pending = { recipients:rec, labels, subject, body }; mailSendArea();
+}
+async function mailSendGo(){
+  const c = mailChar(), p = mail.compose && mail.compose.pending; if(!c || !p || mail.sending) return;
+  mail.sending = true; mailSendArea();
+  try{
+    await mailApi(c.slot, "POST", "/characters/"+c.id+"/mail/", { approved_cost:0, body:p.body, recipients:p.recipients, subject:p.subject });
+    mail.sending = false; mail.compose = null; mail.label = 2; mail.open = null; mail.err = ""; renderMail(); st("mailInfo", demoMode ? "Demo mode: nothing was sent." : "Mail sent."); mailLoad(false);
+  }catch(e){ mail.sending = false; if(mail.compose){ mail.compose.pending = null; mail.compose.err = "EVE refused it: "+e.message; mailSendArea(); } }
+}
+async function mailDelete(){
+  const c = mailChar(); if(!c || !c.org || !mail.open) return; const id = mail.open;
+  try{ await mailApi(c.slot, "DELETE", "/characters/"+c.id+"/mail/"+encodeURIComponent(id)+"/"); mail.list = mail.list.filter(x=>String(x.mail_id) !== id); delete mail.msgs[id]; mail.open = null; mail.confirmDel = false; renderMail(); }
+  catch(e){ mail.confirmDel = false; mail.err = "Delete failed: "+e.message; renderMail(); }
+}
+function mailReplyInit(all){
+  const m = mail.msgs[mail.open], c = mailChar(); if(!m || !c) return null;
+  const known = {}, names = [], add = (id,type)=>{ if(String(id) === String(c.id) && type === "character") return; const n = mailName(id, type); if(n.charAt(0) === "#") return; if(known[n.toLowerCase()]) return; known[n.toLowerCase()] = { id:Number(id), type }; names.push(n); };
+  add(m.from, "character"); if(all) (m.recipients||[]).forEach(r=>add(r.recipient_id, r.recipient_type));
+  return { to:names.join("; "), subject: /^re:/i.test(m.subject||"") ? m.subject : "Re: "+(m.subject||""), body:mailQuote(m), known };
+}
+const MAIL_UI = {
+  mailNav: ()=>showPage("mail"),
+  mailRefresh: ()=>{ mail.msgs = {}; mailLoad(false); },
+  mailMore: ()=>mailLoad(true),
+  mailFolder: e=>{ const b = e && e.target && e.target.closest && e.target.closest("[data-id]"); if(!b) return; mail.label = Number(b.getAttribute("data-id")); mail.open = null; mail.compose = null; mail.list = []; mailLoad(false); },
+  mailOpen: e=>{ const b = e && e.target && e.target.closest && e.target.closest("[data-id]"); if(b) mailOpenOne(b.getAttribute("data-id")); },
+  mailChar: e=>{ if(!e || !e.target || !e.target.value) return; mail.slot = e.target.value; mail.label = 1; mail.list = []; mail.open = null; mail.compose = null; mail.msgs = {}; mail.labels = []; mailLoad(false); },
+  mailSet: e=>{ if(e && e.target) set("mailMarkRead", e.target.checked ? "1" : "0"); },
+  mailNew: ()=>mailStartCompose({}),
+  mailReply: ()=>{ const i = mailReplyInit(false); if(i) mailStartCompose(i); },
+  mailReplyAll: ()=>{ const i = mailReplyInit(true); if(i) mailStartCompose(i); },
+  mailFwd: ()=>{ const m = mail.msgs[mail.open]; if(m) mailStartCompose({ subject: /^fw:/i.test(m.subject||"") ? m.subject : "Fw: "+(m.subject||""), body:mailQuote(m) }); },
+  mailCancel: ()=>{ mail.compose = null; renderMail(); },
+  mailSendCheck: ()=>mailSendCheck(), mailSendBack: ()=>{ if(mail.compose){ mail.compose.pending = null; mailSendArea(); } }, mailSendGo: ()=>mailSendGo(),
+  mailDel: ()=>{ mail.confirmDel = true; renderMailReader(); }, mailDelNo: ()=>{ mail.confirmDel = false; renderMailReader(); }, mailDelYes: ()=>mailDelete()
+};
+Object.keys(MAIL_UI).forEach(k=>{ UI_HANDLERS[k] = MAIL_UI[k]; });
+// Demo mode: made-up mail (nothing is sent anywhere)
+const DEMO_MAIL = [
+  { mail_id:5003, from:90000201, is_read:false, subject:"Fuel for the Raitaru", timestamp:new Date(Date.now()-36e5*3).toISOString(), recipients:[{recipient_id:90000001,recipient_type:"character"}], body:"Hi,<br>The Raitaru is getting low on fuel. Can you bring 2,000 fuel blocks this weekend?<br><br>Thanks!", labels:[1] },
+  { mail_id:5002, from:90000202, is_read:false, subject:"Corp meeting on Saturday", timestamp:new Date(Date.now()-36e5*30).toISOString(), recipients:[{recipient_id:98000001,recipient_type:"corporation"}], body:"Reminder: corp meeting Saturday 20:00 EVE time.<br><font size=\"12\" color=\"#ffffffff\">Agenda: manufacturing slots, the new refinery.</font>", labels:[4] },
+  { mail_id:5001, from:90000203, is_read:true, subject:"Blueprint copies", timestamp:new Date(Date.now()-36e5*80).toISOString(), recipients:[{recipient_id:90000001,recipient_type:"character"}], body:"The copies are ready in the Example Forge. Check your hangar.", labels:[1] }
+];
+const DEMO_MAIL_NAMES = { 90000001:"Demo Pilot One", 90000002:"Demo Pilot Two", 90000201:"Example Foreman", 90000202:"Example CEO", 90000203:"Example Researcher", 98000001:"Example Industrial Corp" };
+function demoMailApi(method, path, body){
+  return new Promise(res=>setTimeout(()=>{
+    const lab = (path.match(/[?&]labels=(\d+)/)||[])[1], one = path.match(/\/mail\/(\d+)\/$/);
+    if(/\/mail\/labels\/$/.test(path)) return res({ total_unread_count:DEMO_MAIL.filter(m=>!m.is_read).length, labels:[{label_id:1,name:"Inbox",unread_count:1},{label_id:2,name:"Sent",unread_count:0},{label_id:4,name:"Corp",unread_count:1},{label_id:8,name:"Alliance",unread_count:0}] });
+    if(/\/mail\/lists\/$/.test(path)) return res([]);
+    if(one && method === "GET") return res(DEMO_MAIL.find(m=>String(m.mail_id) === one[1]) || {});
+    if(one && method === "PUT"){ const m = DEMO_MAIL.find(x=>String(x.mail_id) === one[1]); if(m) m.is_read = true; return res(null); }
+    if(one && method === "DELETE"){ const i = DEMO_MAIL.findIndex(x=>String(x.mail_id) === one[1]); if(i >= 0) DEMO_MAIL.splice(i,1); return res(null); }
+    if(method === "POST") return res(12345);
+    return res(DEMO_MAIL.filter(m=>(m.labels||[]).includes(Number(lab))).map(m=>({ mail_id:m.mail_id, from:m.from, is_read:m.is_read, subject:m.subject, timestamp:m.timestamp, recipients:m.recipients, labels:m.labels })));
+  }, 120));
+}
+setInterval(mailPoll, 5*60000);
+setTimeout(()=>{ try{ if(demoMode){ Object.keys(DEMO_MAIL_NAMES).forEach(k=>{ mail.names[k] = DEMO_MAIL_NAMES[k]; }); mailScan().then(()=>mailPoll()); mail.unread = { d1:2 }; updateMailBadge(); } else if(get("mailAccess") !== "0" && anyLoggedIn()) mailScan().then(mailPoll); }catch(e){} }, 3500);
+
 // Demo mode: example corp structures (made-up names; fuel dates are counted from today)
 if(demoMode){
   const dayMs = 864e5, inDays = n => new Date(Date.now()+n*dayMs).toISOString().replace(/\.\d+Z$/,"Z");
