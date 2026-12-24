@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- Security policy: only the app's own script runs (no inline handlers), no outside styles, fonts or frames, and connections and images only to the services the app uses. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-I4HH/m+rJov3WppV+sV0KZjTEXmRBVSBxdgRrKPMvTs='; style-src 'unsafe-inline'; img-src data: blob: https://images.evetech.net https://web.ccpgamescdn.com; connect-src https://esi.evetech.net https://login.eveonline.com https://ref-data.everef.net https://market.fuzzwork.co.uk https://raw.githubusercontent.com; font-src data:; media-src 'none'; object-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-erTOAN2+6Aq6vtDYG1ID+eB6JxHf8fhcFWLna64FAHE='; style-src 'unsafe-inline'; img-src data: blob: https://images.evetech.net https://web.ccpgamescdn.com; connect-src https://esi.evetech.net https://login.eveonline.com https://ref-data.everef.net https://market.fuzzwork.co.uk https://raw.githubusercontent.com; font-src data:; media-src 'none'; object-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
 <!-- Contact for CCP (optional): put an email address or Discord name in content="" below. Safe to edit by hand. -->
 <meta name="contact-for-ccp" content="">
 <title>EVE Matrix</title>
@@ -161,6 +161,7 @@
   details.chg .chgbody{margin-top:6px}
   .warnc{color:#f0c340}
   .chgh{font-weight:600;margin:12px 0 2px}
+  .chgh.important{color:var(--bad);font-size:1.05em} .chgh.important + ul{border-left:3px solid var(--bad);padding-left:22px;background:rgba(255,80,80,.07)}
   .chgh.new{color:var(--good)} .chgh.fixed{color:var(--bad)} .chgh.security{color:var(--accent)}
   details.chg ul{margin:2px 0 6px;padding-left:20px}
   details.chg li{margin:5px 0;line-height:1.45}
@@ -4455,6 +4456,7 @@ function renderHistoryChart(hist, label){
 // Claude maintains this list: add a new entry at the TOP of CHANGELOG for every app change.
 const CHANGELOG = [
   { version:"2.62.0", date:"2026-12-24", title:"EVE Mail", changes:[
+    "Important: to use the Mail page you must first add the three mail permissions (esi-mail.read_mail.v1, esi-mail.send_mail.v1 and esi-mail.organize_mail.v1) to your registered app at developers.eveonline.com. Without that, EVE refuses the login when you tick them. After adding them, log in again on the Characters page and tick the mail options under Optional extras",
     "New: Mail page: read your inbox, sent mail, corp and alliance mail and labels, open a mail, reply, reply all, forward and write new mail, all inside the app. It appears in the sidebar while a logged-in character has the new optional 'Read mail' permission; 'Send mail' and 'Mark read and delete mail' are separate optional permissions",
     "New: the sidebar shows the number of unread mails (checked every 5 minutes and when you open the page)",
     "Security: mail is shown as plain text only (the game's HTML is stripped, links are not clickable), it is kept in memory only (not saved in the browser, not in backups), and a mail is only sent after you press the confirm button",
@@ -4858,9 +4860,9 @@ const CHANGELOG = [
 ];
 const APP_VERSION = CHANGELOG[0].version;
 // Each change can start with a label (New:, Improved:, Fixed:, Security:, Changed:). Older entries without a label are sorted by their wording.
-const CHANGE_GROUPS = [["new","New"],["improved","Improved"],["fixed","Fixed"],["security","Security"],["other","Other changes"]];
+const CHANGE_GROUPS = [["important","Important"],["new","New"],["improved","Improved"],["fixed","Fixed"],["security","Security"],["other","Other changes"]];
 function changeKind(x){
-  const m = /^(New|Improved|Fixed|Security|Changed)\s*:\s*/i.exec(x);
+  const m = /^(Important|New|Improved|Fixed|Security|Changed)\s*:\s*/i.exec(x);
   if(m){ const k = m[1].toLowerCase(), t = x.slice(m[0].length); return [k === "changed" ? "improved" : k, t.charAt(0).toUpperCase()+t.slice(1)]; }
   if(/\b(fix(ed|es)?|bug|wrong|incorrect|mistak|crash|broken|no longer (show|list|count|use|forget|lose|miss|mix|ignor))/i.test(x.slice(0, 160))) return ["fixed", x];
   return ["other", x];
