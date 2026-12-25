@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- Security policy: only the app's own script runs (no inline handlers), no outside styles, fonts or frames, and connections and images only to the services the app uses. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CnBAh3HeCYRsWLlZB6KgTSV7TOJPS8V2h1cpyRphDUw='; style-src 'unsafe-inline'; img-src data: blob: https://images.evetech.net https://web.ccpgamescdn.com; connect-src https://esi.evetech.net https://login.eveonline.com https://ref-data.everef.net https://market.fuzzwork.co.uk https://raw.githubusercontent.com; font-src data:; media-src 'none'; object-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-7eQuAuwoxYs1vuJ3O3xfZRk2oSOLMT9QXBCozR7MfuY='; style-src 'unsafe-inline'; img-src data: blob: https://images.evetech.net https://web.ccpgamescdn.com; connect-src https://esi.evetech.net https://login.eveonline.com https://ref-data.everef.net https://market.fuzzwork.co.uk https://raw.githubusercontent.com; font-src data:; media-src 'none'; object-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
 <!-- Contact for CCP (optional): put an email address or Discord name in content="" below. Safe to edit by hand. -->
 <meta name="contact-for-ccp" content="">
 <title>EVE Matrix</title>
@@ -854,6 +854,7 @@
   <div class="panel">
     <div id="mailTop" style="margin-bottom:6px"></div>
     <div id="mailInfo" class="sub" style="margin:0 0 6px"></div>
+    <div id="mailHint" class="sub" style="display:none;margin:0 0 6px"></div>
     <div id="mailFolders" class="flex" style="gap:6px;flex-wrap:wrap;margin-bottom:8px"></div>
     <div class="flex" style="gap:10px;align-items:flex-start;flex-wrap:wrap">
       <div id="mailList" style="flex:1 1 280px;max-width:420px;max-height:65vh;overflow:auto;border:1px solid rgba(128,128,128,.25);border-radius:6px"></div>
@@ -4486,6 +4487,7 @@ const CHANGELOG = [
     "New: Market Orders: a 'Price check' button on every sell order. You choose the station you sell at (this order's station, one of your other order stations, a trade hub, or any NPC station you type in) and it compares your price with the competing orders around it (the whole region, but an order further away counts as a bit more expensive for every jump, because buyers are lazy; you set how much), or only this station or system. It shows the market's turnover and your own recent sales there, and suggests three prices: sell fast, balanced and maximum profit, each with an estimated time to sell. The maximum price is limited to what should still sell within the number of days you choose, so a slow item is not priced out of the market. It works for busy trade hubs and for thin markets such as mission hubs. It knows what the item costs you (your last production jobs, otherwise a blueprint estimate, otherwise your purchases, or a cost you type in), counts your sales tax and broker fee, shows the profit per item at each price and never suggests a price under your minimum profit (default 10% of cost). It only suggests; changing the order is done in the game",
     "New: Market Orders: click a column heading to sort your sell and buy orders by item, price, amount, location, region, expiry, owner or status (undercut orders first)",
     "Improved: The Mail page is now called EVE Mail. Every character has its own mailbox: you only see the mail of the character you pick, a reply is always sent by the character that received the mail (and says so), and a new-mail notice opens the mailbox it is about",
+    "Fixed: EVE Mail: the number in the menu counted mail that is in no folder, so it could say 1 new mail while every folder was read. It now counts what the folders show, there is an 'All mail' folder, and a note explains when EVE counts more unread mail than can be listed",
     "Changed: Price check no longer has a reference hub or hauling margin (they only matter for hauling, not for manufacturing). Pick the station you sell at instead",
     "New: Blueprints page: tickbox 'Only blueprints I can build now' hides every blueprint whose materials (one run, with your ME and facility) are not in your stock. The Inventory page and its character selection decide what counts as stock",
     "New: Blueprints page: tickbox 'Copies: only if materials cover all their runs' hides a blueprint copy (for example a T2 copy from invention) unless your stock covers the materials for all the runs left on it. Originals are not affected. When you own several copies of one blueprint, the app shows the one with the best ME, so that is the copy it checks",
@@ -8385,13 +8387,20 @@ if(demoMode){ demoSeed(); computeStockWarnings(); }
 // Mail is private: it is kept in memory only while the page is open. Nothing is saved in the browser's storage or in backups.
 const MAIL_READ = "esi-mail.read_mail.v1", MAIL_SEND = "esi-mail.send_mail.v1", MAIL_ORG = "esi-mail.organize_mail.v1";
 const MAIL_DEFAULT_LABELS = [{label_id:1,name:"Inbox"},{label_id:2,name:"Sent"},{label_id:4,name:"Corp"},{label_id:8,name:"Alliance"}];
-let mail = { chars:[], slot:null, label:1, labels:[], unread:{}, list:[], more:false, names:{}, lists:{}, open:null, msgs:{}, compose:null, confirmDel:false, sel:{}, seenMax:{}, confirmBulk:false, bulk:null, loading:false, err:"", sending:false, run:0 };
+let mail = { chars:[], slot:null, label:1, labels:[], unread:{}, total:{}, list:[], more:false, names:{}, lists:{}, open:null, msgs:{}, compose:null, confirmDel:false, sel:{}, seenMax:{}, confirmBulk:false, bulk:null, loading:false, err:"", sending:false, run:0 };
 let mailScanning = false;
 function tokenScopes(tok){ try{ return [].concat(JSON.parse(atob(String(tok).split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))).scp || []); }catch(e){ return []; } }
 function mailAccess(){ return get("mailAccess") === "1"; }
 function updateMailNav(){ const b = $("nav_mail"); if(b) b.style.display = mailAccess() ? "" : "none"; if(!mailAccess() && curPage === "mail" && b) showPage("dashboard"); }
 function updateMailBadge(){ const b = $("navMailBadge"); if(!b) return; const n = Object.keys(mail.unread).reduce((a,k)=>a+(Number(mail.unread[k])||0),0); b.textContent = n > 99 ? "99+" : n; b.style.display = n ? "" : "none"; }
 function mailChar(){ return mail.chars.find(c=>c.slot === mail.slot) || null; }
+// The number in the menu counts what the folders show (Inbox, Corp, Alliance, your own labels; not Sent), never more than EVE's own total.
+// EVE's total can include mail that is in no folder or that is gone, which you could never find to read.
+function mailUnreadOf(L){
+  const total = (L && L.total_unread_count) || 0, labs = (L && L.labels) || [];
+  if(!labs.length || labs.some(l=>l.unread_count === undefined)) return total;
+  return Math.min(total, labs.filter(l=>Number(l.label_id) !== 2).reduce((a,l)=>a+(Number(l.unread_count)||0), 0));
+}
 // Every mailbox stays its own: switching character throws away everything that belongs to the previous one (list, opened mail, a mail being written, selections).
 function mailSwitch(slot){
   mail.slot = String(slot); mail.run++; mail.label = 1; mail.list = []; mail.more = false; mail.open = null; mail.compose = null; mail.msgs = {}; mail.labels = []; mail.sel = {}; mail.confirmDel = false; mail.confirmBulk = false; mail.err = ""; mail.loading = false;
@@ -8436,8 +8445,8 @@ async function mailPoll(){      // unread count in the sidebar, and a notice whe
   try{
     await mailScan();
     for(const c of mail.chars){
-      const L = await mailApi(c.slot, "GET", "/characters/"+c.id+"/mail/labels/"), n = (L && L.total_unread_count) || 0, prev = mail.unread[c.slot];
-      mail.unread[c.slot] = n;
+      const L = await mailApi(c.slot, "GET", "/characters/"+c.id+"/mail/labels/"), n = mailUnreadOf(L), prev = mail.unread[c.slot];
+      mail.unread[c.slot] = n; mail.total[c.slot] = (L && L.total_unread_count) || 0;
       if(prev !== undefined && n > prev && mail.seenMax[c.slot] !== undefined){
         const page = (await mailApi(c.slot, "GET", "/characters/"+c.id+"/mail/?labels=1")) || [], fresh = page.filter(m=>m.is_read === false && m.mail_id > mail.seenMax[c.slot]);
         if(fresh.length){ await mailResolve(fresh); mail.seenMax[c.slot] = Math.max.apply(null, page.map(m=>m.mail_id).concat([mail.seenMax[c.slot]])); mailAnnounce(c, fresh.map(m=>({ who:mailName(m.from, "character"), subject:m.subject || "(no subject)" }))); }
@@ -8470,11 +8479,12 @@ async function mailLoad(more){
   try{
     if(!more){
       const L = await mailApi(c.slot, "GET", "/characters/"+c.id+"/mail/labels/"); if(run !== mail.run) return;
-      mail.labels = (L && L.labels && L.labels.length) ? L.labels : MAIL_DEFAULT_LABELS; mail.unread[c.slot] = (L && L.total_unread_count) || 0; updateMailBadge();
+      mail.labels = (L && L.labels && L.labels.length) ? L.labels : MAIL_DEFAULT_LABELS; mail.unread[c.slot] = mailUnreadOf(L); mail.total[c.slot] = (L && L.total_unread_count) || 0; updateMailBadge();
       try{ const ml = await mailApi(c.slot, "GET", "/characters/"+c.id+"/mail/lists/"); (ml||[]).forEach(x=>{ mail.lists[x.mailing_list_id] = scrubName(x.name); }); }catch(e){}
     }
     const last = more && mail.list.length ? "&last_mail_id="+Math.min.apply(null, mail.list.map(m=>m.mail_id)) : "";
-    const page = (await mailApi(c.slot, "GET", "/characters/"+c.id+"/mail/?labels="+encodeURIComponent(mail.label)+last)) || []; if(run !== mail.run) return;
+    const q = [Number(mail.label) ? "labels="+encodeURIComponent(mail.label) : "", last.replace(/^&/, "")].filter(Boolean).join("&");
+    const page = (await mailApi(c.slot, "GET", "/characters/"+c.id+"/mail/"+(q ? "?"+q : ""))) || []; if(run !== mail.run) return;
     await mailResolve(page); if(run !== mail.run) return;
     mail.list = more ? mail.list.concat(page) : page; mail.more = page.length >= 50;
     if(Number(mail.label) === 1 && !more && page.length) mail.seenMax[c.slot] = Math.max(mail.seenMax[c.slot] || 0, Math.max.apply(null, page.map(m=>m.mail_id)));
@@ -8488,8 +8498,16 @@ async function openMail(){
 }
 function mailMarkReadOn(){ return get("mailMarkRead") !== "0"; }
 function mailLabelsHtml(){
-  const L = mail.labels.length ? mail.labels : MAIL_DEFAULT_LABELS;
+  const L = (mail.labels.length ? mail.labels : MAIL_DEFAULT_LABELS).concat([{ label_id:0, name:"All mail", unread_count:mail.total[mail.slot] || 0 }]);
   return L.map(l=>'<button class="small'+(Number(l.label_id) === Number(mail.label) ? '' : ' secondary')+'" data-on-click="mailFolder" data-id="'+escHtml(l.label_id)+'">'+escHtml(l.name)+(l.unread_count ? ' <span class="navbadge" style="margin-left:2px">'+escHtml(l.unread_count)+'</span>' : '')+'</button>').join(" ");
+}
+// If EVE counts more unread mail in a folder than the list shows, say why instead of leaving a number nobody can find.
+function mailHint(){
+  const L = mail.labels.length ? mail.labels : [], cur = Number(mail.label), lab = L.find(l=>Number(l.label_id) === cur);
+  const eve = cur === 0 ? (mail.total[mail.slot] || 0) : (lab && lab.unread_count) || 0, shown = mail.list.filter(m=>m.is_read === false).length;
+  if(mail.loading || !(eve > shown) || cur === 2) return "";
+  return mail.more ? "EVE counts "+eve+" unread here, "+shown+" of them among the newest mails shown. The rest are older: press 'Load older mail'."
+    : "EVE counts "+eve+" unread here, but none can be listed"+(cur === 0 ? "." : ". Check 'All mail': it also lists mail that is in no folder.");
 }
 function mailRecipText(m){ return (m.recipients||[]).map(r=>mailName(r.recipient_id, r.recipient_type)).join(", "); }
 function renderMail(){
@@ -8502,7 +8520,7 @@ function renderMail(){
     '<label class="sub" style="margin-left:8px" title="A pop-up in the app, a soft sound and, if your browser allows it, a system notification. Only while the app is open."><input type="checkbox" id="mailNotify" data-on-change="mailNotifySet"'+(mailNotifyOn() ? ' checked' : '')+'> notify me of new mail</label>'+
     (c.org ? '<label class="sub" style="margin-left:8px"><input type="checkbox" id="mailMarkRead" data-on-change="mailSet"'+(mailMarkReadOn() ? ' checked' : '')+'> mark as read when opened</label>' : '')+
     '<span class="sub" style="margin-left:8px">'+(mail.loading ? 'Loading…' : '')+(mail.err ? '<span class="bad">'+escHtml(mail.err)+'</span>' : '')+'</span>';
-  $("mailFolders").innerHTML = mailLabelsHtml();
+  $("mailFolders").innerHTML = mailLabelsHtml(); { const h = mailHint(), hi = $("mailHint"); if(hi){ hi.textContent = h; hi.style.display = h ? "" : "none"; } }
   const sent = Number(mail.label) === 2;
   const selIds = mail.list.filter(m=>mail.sel[m.mail_id]).map(m=>m.mail_id), nSel = selIds.length, busy = !!mail.bulk;
   const unreadN = mail.list.filter(m=>m.is_read === false).length;
@@ -8678,7 +8696,7 @@ function demoMailApi(method, path, body){
     if(one && method === "PUT"){ const m = DEMO_MAIL.find(x=>String(x.mail_id) === one[1]); if(m) m.is_read = true; return res(null); }
     if(one && method === "DELETE"){ const i = DEMO_MAIL.findIndex(x=>String(x.mail_id) === one[1]); if(i >= 0) DEMO_MAIL.splice(i,1); return res(null); }
     if(method === "POST") return res(12345);
-    return res(DEMO_MAIL.filter(m=>mine(m) && (m.labels||[]).includes(Number(lab))).map(m=>({ mail_id:m.mail_id, from:m.from, is_read:m.is_read, subject:m.subject, timestamp:m.timestamp, recipients:m.recipients, labels:m.labels })));
+    return res(DEMO_MAIL.filter(m=>mine(m) && (lab === undefined || (m.labels||[]).includes(Number(lab)))).map(m=>({ mail_id:m.mail_id, from:m.from, is_read:m.is_read, subject:m.subject, timestamp:m.timestamp, recipients:m.recipients, labels:m.labels })));
   }, 120));
 }
 setInterval(mailPoll, 60000);
