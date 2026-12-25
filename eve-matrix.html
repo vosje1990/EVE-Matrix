@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- Security policy: only the app's own script runs (no inline handlers), no outside styles, fonts or frames, and connections and images only to the services the app uses. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-UTQOwfUjmWiRuloc/O9I9LkdlxVdEw184+AkdetKmwc='; style-src 'unsafe-inline'; img-src data: blob: https://images.evetech.net https://web.ccpgamescdn.com; connect-src https://esi.evetech.net https://login.eveonline.com https://ref-data.everef.net https://market.fuzzwork.co.uk https://raw.githubusercontent.com; font-src data:; media-src 'none'; object-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NvSY3qaxsLRpuNmVmedifKJNP9HmouF40ucCJtQ52Bc='; style-src 'unsafe-inline'; img-src data: blob: https://images.evetech.net https://web.ccpgamescdn.com; connect-src https://esi.evetech.net https://login.eveonline.com https://ref-data.everef.net https://market.fuzzwork.co.uk https://raw.githubusercontent.com; font-src data:; media-src 'none'; object-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
 <!-- Contact for CCP (optional): put an email address or Discord name in content="" below. Safe to edit by hand. -->
 <meta name="contact-for-ccp" content="">
 <title>EVE Matrix</title>
@@ -887,6 +887,11 @@
       <div class="status" id="runStatusBp"></div>
     </div>
     <input type="text" id="bpSearch" placeholder="Search blueprints by name…" data-on-input="h89" style="margin-top:8px;max-width:320px">
+    <div style="margin-top:6px">
+      <label class="chk" title="Hide blueprints you cannot start right now: your stock (Inventory page) must cover the materials of at least one run"><input type="checkbox" id="bpCanBuild" data-on-change="bpFilterSet"> Only blueprints I can build now</label>
+      <label class="chk" style="margin-left:14px" title="For blueprint copies (T2 copies from invention and other copies): hide a copy unless your stock covers the materials for ALL the runs left on it. Originals are not affected."><input type="checkbox" id="bpFullRuns" data-on-change="bpFilterSet"> Copies: only if materials cover all their runs</label>
+      <span class="sub" id="bpFilterNote" style="margin-left:10px"></span>
+    </div>
     <div class="scrollpanel" id="resultsPanel" style="display:none;margin-top:8px">
       <table id="resultsTable" class="sticky">
         <thead><tr>
@@ -1343,6 +1348,7 @@ function showPage(name, fromNav){
   if(gated){ $("loginRequiredFor").textContent = PAGE_TITLES[name] || name; return; }
   if(name==="market"){ initMarket(); autoFillJumpFrom(false); }
   if(name==="mail") openMail();
+  if(name==="blueprints") try{ initBpFilters(); }catch(e){}
   if(name==="costindex") openCostIdx();
   if(name==="basket") renderBasket();
   if(name==="settings"){ renderThemeCards(); renderGankSettings(); }
@@ -2937,16 +2943,27 @@ function renderRows(){
   });
   filterBlueprints();
 }
+// Can the materials in your stock (Inventory page) cover this many runs of the blueprint? Same ME and facility factors as the row itself.
+function bpCanBuildRuns(r, runs){
+  const pi = productInfo[r.productId]; if(!pi) return true;
+  return pi.mats.every(m=>(Number(invQty(matId(m))) || 0) >= runQty(m, pi.me, runs, pi.prodId));
+}
+function bpFilterState(){ return { can:get("bpCanBuild") === "1", full:get("bpFullRuns") === "1" }; }
+function initBpFilters(){ const f = bpFilterState(); if($("bpCanBuild")) $("bpCanBuild").checked = f.can; if($("bpFullRuns")) $("bpFullRuns").checked = f.full; }
 function filterBlueprints(){
   const inp = $("bpSearch"); if(!inp) return;
-  const words = inp.value.toLowerCase().split(/\s+/).filter(Boolean);
-  const kids = $("resultsBody").children;
+  const words = inp.value.toLowerCase().split(/\s+/).filter(Boolean), f = bpFilterState();
+  const kids = $("resultsBody").children; let shown = 0;
   rows.forEach((r,idx)=>{
     const main = kids[idx*2], det = kids[idx*2+1]; if(!main) return;
-    const ok = words.every(w=>(r.name||"").toLowerCase().includes(w));
-    main.style.display = ok ? "" : "none";
+    let ok = words.every(w=>(r.name||"").toLowerCase().includes(w));
+    if(ok && f.can) ok = bpCanBuildRuns(r, 1);
+    if(ok && f.full && isBpcOnly(r.typeId)){ const n = Number((bpByTypeGlobal[r.typeId]||{}).runs); if(n >= 1) ok = bpCanBuildRuns(r, n); }
+    main.style.display = ok ? "" : "none"; if(ok) shown++;
     if(!ok && det) det.style.display = "none";
   });
+  const note = $("bpFilterNote");
+  if(note) note.textContent = (f.can || f.full) ? "Showing "+shown+" of "+rows.length+" blueprints"+(shown || !rows.length ? "" : (Object.keys(ownedQty).length ? " — nothing in your stock covers them" : " — no inventory data yet, press Refresh on the Dashboard")) : "";
 }
 function toggleDetail(idx){
   const d = $("detail_"+idx);
@@ -4459,6 +4476,11 @@ function renderHistoryChart(hist, label){
 // Versioning: small fix = x.y.Z, medium feature = x.Y.0, really big update = X.0.0.
 // Claude maintains this list: add a new entry at the TOP of CHANGELOG for every app change.
 const CHANGELOG = [
+  { version:"2.63.0", date:"2026-12-25", title:"Blueprints you can build now", changes:[
+    "New: Blueprints page: tickbox 'Only blueprints I can build now' hides every blueprint whose materials (one run, with your ME and facility) are not in your stock. The Inventory page and its character selection decide what counts as stock",
+    "New: Blueprints page: tickbox 'Copies: only if materials cover all their runs' hides a blueprint copy (for example a T2 copy from invention) unless your stock covers the materials for all the runs left on it. Originals are not affected. When you own several copies of one blueprint, the app shows the one with the best ME, so that is the copy it checks",
+    "Improved: both tickboxes are remembered, are part of the backup, and show 'Showing X of Y blueprints'",
+  ]},
   { version:"2.62.0", date:"2026-12-24", title:"EVE Mail", changes:[
     "Important: the Mail page is off until you give it permission. Your current logins do not include mail, so log in again on the Characters page and tick the mail options under Optional extras (Read mail to see it, Send mail to write, Mark read and delete mail to tidy up). You approve them on EVE's own login screen. If you use your own Client ID instead of the built-in one, add esi-mail.read_mail.v1, esi-mail.send_mail.v1 and esi-mail.organize_mail.v1 to your app at developers.eveonline.com first",
     "New: Mail page: read your inbox, sent mail, corp and alliance mail and labels, open a mail, reply, reply all, forward and write new mail, all inside the app. It appears in the sidebar while a logged-in character has the new optional 'Read mail' permission; 'Send mail' and 'Mark read and delete mail' are separate optional permissions",
@@ -5795,7 +5817,7 @@ function saveFuelSettings(){
   set("fuelWarn7", $("fuelWarn7").checked?"1":"0"); set("fuelWarn3", $("fuelWarn3").checked?"1":"0"); set("fuelWarn0", $("fuelWarn0").checked?"1":"0");
   set("fuelSound", $("fuelSound").checked?"1":"0"); set("fuelVol", $("fuelVol").value); st("fuelStatus","Saved."); fuelTick(true);
 }
-function initFuelUI(){ const a = fuelSettings(); $("fuelWarn7").checked = a.w1; $("fuelWarn3").checked = a.w2; $("fuelWarn0").checked = a.w3; $("fuelSound").checked = a.sound; $("fuelVol").value = a.volName; }
+function initFuelUI(){ try{ initBpFilters(); }catch(e){} const a = fuelSettings(); $("fuelWarn7").checked = a.w1; $("fuelWarn3").checked = a.w2; $("fuelWarn0").checked = a.w3; $("fuelSound").checked = a.sound; $("fuelVol").value = a.volName; }
 function fuelBeep(t0, f, dur, vol, type, f2){
   const o = audioCtx.createOscillator(), g = audioCtx.createGain(); o.type = type || "sine"; o.frequency.setValueAtTime(f, t0); if(f2) o.frequency.linearRampToValueAtTime(f2, t0+dur);
   o.connect(g); g.connect(audioCtx.destination); const v = Math.max(0.002, vol);
@@ -6330,7 +6352,7 @@ function renderInvByCategory(wrap){
       d.querySelector(".invbody").innerHTML = h+"</tbody></table>";
       d.querySelectorAll("[data-inv]").forEach(inp=>inp.addEventListener("change", ()=>{
         const e = loadInvEdits(); e[inp.getAttribute("data-inv")] = Math.max(0, Number(inp.value)||0);
-        set("invEdit", JSON.stringify(e)); ownedQty[inp.getAttribute("data-inv")] = e[inp.getAttribute("data-inv")];
+        set("invEdit", JSON.stringify(e)); ownedQty[inp.getAttribute("data-inv")] = e[inp.getAttribute("data-inv")]; try{ filterBlueprints(); }catch(x){}
         st("inventoryStatus","Edit saved locally — used for costing until you clear it. (The 'Where' split comes from the last refresh.)");
       }));
       d.querySelectorAll("[data-invreset]").forEach(b=>b.addEventListener("click", ()=>{
@@ -7859,7 +7881,7 @@ const IMPORT_CHECK = {
   json:   v=>{ try{ JSON.parse(v); return true; }catch(e){ return false; } }
 };
 const IMPORT_KEYS = {
-  flag:   "mailNotify mailMarkRead fuelWarn7 fuelWarn3 fuelWarn0 fuelSound alertOn alertSound autoBasket autoMkt basketPopOpen gsHidden hideDesc hideFacNotice hideGraph hideLocalNote stockHidden stockOn updateCheck useContracts",
+  flag:   "bpCanBuild bpFullRuns mailNotify mailMarkRead fuelWarn7 fuelWarn3 fuelWarn0 fuelSound alertOn alertSound autoBasket autoMkt basketPopOpen gsHidden hideDesc hideFacNotice hideGraph hideLocalNote stockHidden stockOn updateCheck useContracts",
   num:    "alertDrop brokerFee salesTax stockDays lastRefresh",
   version:"seenVersion",
   slug:   "fuelVol basketBuyMode dateFmt matPriceSide numFmt ordersScope refreshMode sellSide theme timeFmt startPage profitRange",
@@ -8373,6 +8395,7 @@ async function mailBulk(kind){
   renderMail(); if(mail.slot === slot) mailLoad(false);
 }
 const MAIL_UI = {
+  bpFilterSet: e=>{ if(!e || !e.target) return; set(e.target.id, e.target.checked ? "1" : "0"); filterBlueprints(); },
   mailSel: e=>{ const t = e && e.target; if(!t || !t.getAttribute) return; const id = t.getAttribute("data-id"); if(id === null) return; const m = mail.list.find(x=>String(x.mail_id) === id); if(!m) return; if(t.checked) mail.sel[m.mail_id] = true; else delete mail.sel[m.mail_id]; mail.confirmBulk = false; renderMail(); },
   mailSelAll: e=>{ const on = !!(e && e.target && e.target.checked); mail.sel = {}; if(on) mail.list.forEach(m=>{ mail.sel[m.mail_id] = true; }); mail.confirmBulk = false; renderMail(); },
   mailBulkRead: ()=>mailBulk("read"), mailBulkDel: ()=>{ if(mail.list.length && !mail.bulk){ mail.confirmBulk = true; renderMail(); } }, mailBulkDelNo: ()=>{ mail.confirmBulk = false; renderMail(); }, mailBulkDelYes: ()=>mailBulk("del"),
