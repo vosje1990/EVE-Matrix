@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- Security policy: only the app's own script runs (no inline handlers), no outside styles, fonts or frames, and connections and images only to the services the app uses. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Zm3tvkxNRKn9LsvEs78FNCAx6Vw49Ib+qtqbshEpqvk='; style-src 'unsafe-inline'; img-src data: blob: https://images.evetech.net https://web.ccpgamescdn.com; connect-src https://esi.evetech.net https://login.eveonline.com https://ref-data.everef.net https://market.fuzzwork.co.uk https://raw.githubusercontent.com; font-src data:; media-src 'none'; object-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-beJcnYhXnVckLjT2RYl5hOTlawAmnzRAGNKcCwEO8pM='; style-src 'unsafe-inline'; img-src data: blob: https://images.evetech.net https://web.ccpgamescdn.com; connect-src https://esi.evetech.net https://login.eveonline.com https://ref-data.everef.net https://market.fuzzwork.co.uk https://raw.githubusercontent.com; font-src data:; media-src 'none'; object-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
 <!-- Contact for CCP (optional): put an email address or Discord name in content="" below. Safe to edit by hand. -->
 <meta name="contact-for-ccp" content="">
 <title>EVE Matrix</title>
@@ -4483,7 +4483,7 @@ function renderHistoryChart(hist, label){
 // Claude maintains this list: add a new entry at the TOP of CHANGELOG for every app change.
 const CHANGELOG = [
   { version:"2.63.0", date:"2026-12-25", title:"Blueprints you can build now", changes:[
-    "New: Market Orders: a 'Price check' button on every sell order. It compares your price with the competing orders nearby (the whole region, but an order further away counts as a bit more expensive for every jump, because buyers are lazy; you set how much), or only this station or system. It shows the market's turnover and your own recent sales there, can use a trade hub as a price ceiling, and suggests three prices: sell fast, balanced and maximum profit, each with an estimated time to sell. The maximum price is limited to what should still sell within the number of days you choose, so a slow item is not priced out of the market. It works for busy trade hubs and for thin markets such as mission hubs. It knows what the item costs you (your last production jobs, otherwise a blueprint estimate, otherwise your purchases, or a cost you type in), counts your sales tax and broker fee, shows the profit per item at each price and never suggests a price under your minimum profit (default 10% of cost). It only suggests; changing the order is done in the game",
+    "New: Market Orders: a 'Price check' button on every sell order. You choose the station you sell at (this order's station, one of your other order stations, a trade hub, or any NPC station you type in) and it compares your price with the competing orders around it (the whole region, but an order further away counts as a bit more expensive for every jump, because buyers are lazy; you set how much), or only this station or system. It shows the market's turnover and your own recent sales there, can use a trade hub as a price ceiling, and suggests three prices: sell fast, balanced and maximum profit, each with an estimated time to sell. The maximum price is limited to what should still sell within the number of days you choose, so a slow item is not priced out of the market. It works for busy trade hubs and for thin markets such as mission hubs. It knows what the item costs you (your last production jobs, otherwise a blueprint estimate, otherwise your purchases, or a cost you type in), counts your sales tax and broker fee, shows the profit per item at each price and never suggests a price under your minimum profit (default 10% of cost). It only suggests; changing the order is done in the game",
     "New: Blueprints page: tickbox 'Only blueprints I can build now' hides every blueprint whose materials (one run, with your ME and facility) are not in your stock. The Inventory page and its character selection decide what counts as stock",
     "New: Blueprints page: tickbox 'Copies: only if materials cover all their runs' hides a blueprint copy (for example a T2 copy from invention) unless your stock covers the materials for all the runs left on it. Originals are not affected. When you own several copies of one blueprint, the app shows the one with the best ME, so that is the copy it checks",
     "New: item icons in the Dashboard stock warnings, the Basket (jobs, shopping list and material lists) and the blueprint material breakdown. Icons that EVE has no plain image for (blueprints) fall back to the blueprint image",
@@ -5077,7 +5077,7 @@ const FAQ_GROUPS = [
 ],
 [
 "What does the 'Price check' button on a sell order do?",
-"It compares the order with the competing sell orders in the region. An order that is further away counts as a bit more expensive for every jump (2% by default, you can change it), because buyers prefer to stay close. You can also compare only this station or system. It shows the market's turnover and your own recent sales there, and suggests three prices: sell fast, balanced and maximum profit, with an estimated time to sell. In a thin market (a mission hub, say) your own sales count for more than the order book, and an optional reference hub works as a price ceiling. It also knows your cost per item (from your last production jobs, else a blueprint estimate, else what you paid, or a cost you type in), counts your sales tax and broker fee, shows the profit at each price and never suggests a price under your minimum profit. The highest price is capped at what should still sell within the days you choose. It only suggests: the app cannot change orders in the game. The suggested prices are estimates from a snapshot of the market.",
+"You pick the station you sell at: this order's station, another station of yours, one of the trade hubs, or an NPC station you type in. It compares the order with the competing sell orders in that station's region. An order that is further away counts as a bit more expensive for every jump (2% by default, you can change it), because buyers prefer to stay close. You can also compare only this station or system. It shows the market's turnover and your own recent sales there, and suggests three prices: sell fast, balanced and maximum profit, with an estimated time to sell. In a thin market (a mission hub, say) your own sales count for more than the order book, and an optional reference hub works as a price ceiling. It also knows your cost per item (from your last production jobs, else a blueprint estimate, else what you paid, or a cost you type in), counts your sales tax and broker fee, shows the profit at each price and never suggests a price under your minimum profit. The highest price is capped at what should still sell within the days you choose. It only suggests: the app cannot change orders in the game. The suggested prices are estimates from a snapshot of the market.",
 ],
 [
 "Can I read and send EVE mail in the app?",
@@ -7602,10 +7602,12 @@ function renderOrdersTables(){
     {label:"Region", w:1, render:o=>names[o.region_id]||"—"},
     {label:"Expires", w:.8, render:o=>Math.max(0,Math.ceil(o.duration-(Date.now()-new Date(o.issued).getTime())/86400000))+"d"},
     {label:"Owner", w:1, render:o=>srcLabel(o._src)},
-    {label:"Status", w:1.8, render:o=>orderStatusHtml(o)+(o.is_buy_order ? "" : '<div style="margin-top:5px"><button class="small secondary" data-on-click="priceCheck" data-id="'+escHtml(o.order_id)+'" title="Compare with the market and get suggested prices">Price check</button></div>')}
+    {label:"Status", w:2, render:o=>orderStatusHtml(o)}
   ];
+  const pcCol = {label:"Price check", w:1.2, render:o=>'<button class="small secondary" data-on-click="priceCheck" data-id="'+escHtml(o.order_id)+'" title="Compare with the market and get suggested prices">Price check</button>'};
+  const sellCols = cols.concat([pcCol]);
   const opts = { action:"Remove", ovrKey:"orders", idOf:o=>o.order_id };
-  dataTable("orders_sell","sellOrdersWrap",cols,orders.filter(o=>!o.is_buy_order).sort((a,b)=>a.price-b.price),opts);
+  dataTable("orders_sell","sellOrdersWrap",sellCols,orders.filter(o=>!o.is_buy_order).sort((a,b)=>a.price-b.price),opts);
   dataTable("orders_buy","buyOrdersWrap",cols,orders.filter(o=>o.is_buy_order).sort((a,b)=>b.price-a.price),opts);
   const bad = orders.filter(o=>o._status && o._status.state==="bad").length;
   updateOrdersBadge(bad);
@@ -7616,6 +7618,30 @@ function renderOrdersTables(){
 // price ceiling, and three suggested prices: sell fast, balanced, maximum profit. It only suggests; the app cannot change orders in the game.
 const PC_HUBS = { "": "No reference hub", "10000002|30000142":"Jita", "10000043|30002187":"Amarr", "10000032|30002659":"Dodixie", "10000030|30002510":"Rens", "10000042|30002053":"Hek" };
 const PC_CACHE = new Map();
+// NPC stations that are always offered as a place to sell (id: name, system, region)
+const PC_STATIONS = { 60003760:["Jita IV - Moon 4 - Caldari Navy Assembly Plant", 30000142, 10000002], 60008494:["Amarr VIII (Oris) - Emperor Family Academy", 30002187, 10000043],
+  60011866:["Dodixie IX - Moon 20 - Federation Navy Assembly Plant", 30002659, 10000032], 60004588:["Rens VI - Moon 8 - Brutor Tribe Treasury", 30002510, 10000030], 60005686:["Hek VIII - Moon 12 - Boundless Creation Factory", 30002053, 10000042] };
+function pcOtherStation(){ try{ const x = JSON.parse(get("pcOther")||"null"); if(x && Number(x.id) > 0 && Number(x.sysId) > 0 && Number(x.regionId) > 0 && typeof x.name === "string") return { id:Number(x.id), name:x.name.slice(0,120), sysId:Number(x.sysId), regionId:Number(x.regionId) }; }catch(e){} return null; }
+// The places you can sell at: the station of this order (default), the stations of your other sell orders, the main trade hubs, and one station you typed.
+function pcSites(o){
+  const infos = (ordersCache && ordersCache.infos) || {}, nm = id=>locLabel(infos[locKey(id)], id);
+  const list = [{ key:"", locId:o.location_id, sysId:o._sysId, regionId:o.region_id, label:"This order's station: "+nm(o.location_id) }], seen = new Set([o.location_id]);
+  ((ordersCache && ordersCache.orders) || []).forEach(x=>{ if(x.is_buy_order || seen.has(x.location_id)) return; seen.add(x.location_id); list.push({ key:"L"+x.location_id, locId:x.location_id, sysId:x._sysId, regionId:x.region_id, label:nm(x.location_id)+" (one of your orders)" }); });
+  Object.keys(PC_STATIONS).forEach(id=>{ if(seen.has(Number(id))) return; seen.add(Number(id)); const v = PC_STATIONS[id]; list.push({ key:"L"+id, locId:Number(id), sysId:v[1], regionId:v[2], label:v[0] }); });
+  const ot = pcOtherStation(); if(ot && !seen.has(ot.id)) list.push({ key:"other", locId:ot.id, sysId:ot.sysId, regionId:ot.regionId, label:ot.name+" (typed)" });
+  return list;
+}
+function pcSite(o){ const l = pcSites(o), k = get("pcSite") || ""; return l.find(x=>x.key === k && x.sysId && x.regionId) || l[0]; }
+// A station typed by name: public NPC stations only (a player structure cannot be found by name).
+async function pcResolveStation(name){
+  name = String(name).trim().slice(0, 100); if(!name) throw new Error("Type the name of a station.");
+  const r = await fetch(ESI+"/universe/ids/", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify([name]) });
+  if(!r.ok) throw new Error("EVE could not look that name up right now.");
+  const ids = await r.json(), st0 = ids && ids.stations && ids.stations[0]; if(!st0) throw new Error("No NPC station called '"+name+"' was found. Use the full name, like 'Rens VI - Moon 8 - Brutor Tribe Treasury'.");
+  const sr = await fetch(ESI+"/universe/stations/"+st0.id+"/"); if(!sr.ok) throw new Error("That station could not be loaded.");
+  const sd = await sr.json(); const sys = await (await fetch(ESI+"/universe/systems/"+sd.system_id+"/")).json(), con = await (await fetch(ESI+"/universe/constellations/"+sys.constellation_id+"/")).json();
+  return { id:st0.id, name:String(st0.name||sd.name||name), sysId:sd.system_id, regionId:con.region_id };
+}
 let pcState = null;
 function pcNum(k, d){ const v = Number(get(k)); return isFinite(v) && get(k) !== null && get(k) !== "" ? v : d; }
 function pcRound(p){ return Math.round(p*100)/100; }
@@ -7694,31 +7720,32 @@ function pcCostFor(typeId){
 function pcJumpTxt(j){ return j === 0.5 ? "in the same system" : j+" jump"+(j === 1 ? "" : "s"); }
 function pcFmtDays(d){ return d === null || d === undefined ? "unknown" : (d < 1 ? "under a day" : d < 10 ? d.toFixed(1)+" days" : Math.round(d)+" days"); }
 async function pcFetch(path){ try{ const r = await pubFetch(ESI+path); if(!r.ok) return []; return await r.json(); }catch(e){ return []; } }
-async function pcGather(o){
+async function pcGather(o, site){
+  site = site || pcSite(o);
   if(demoMode){      // made-up, deterministic data
-    const base = o.price, pool = [0.97,1.02,1.04,1.07,1.1,1.15].map((f,i)=>({ order_id:-(i+1), type_id:o.type_id, price:pcRound(base*f), volume_remain:200+i*150, location_id:i < 3 ? o.location_id : o.location_id+i, system_id:i < 3 ? o._sysId : 9000+i, is_buy_order:false }));
+    const base = o.price, pool = [0.97,1.02,1.04,1.07,1.1,1.15].map((f,i)=>({ order_id:-(i+1), type_id:o.type_id, price:pcRound(base*f), volume_remain:200+i*150, location_id:i < 3 ? site.locId : site.locId+i, system_id:i < 3 ? site.sysId : 9000+i, is_buy_order:false }));
     const hist = Array.from({length:30}, (_,i)=>({ date:"d"+i, average:base*(1+((i*7)%9-4)/100), volume:300+((i*13)%11)*40, lowest:base*0.95, highest:base*1.08, order_count:10 }));
     return { pool, hist, ownTx:[], hubPool:[], jumps:{ 9003:2, 9004:4, 9005:6 } };
   }
-  const key = o.region_id+"|"+o.type_id, hit = PC_CACHE.get(key); let pool, hist;
+  const key = site.regionId+"|"+o.type_id, hit = PC_CACHE.get(key); let pool, hist;
   if(hit && Date.now()-hit.t < 300000){ pool = hit.pool; hist = hit.hist; }
   else{
-    [pool, hist] = await Promise.all([ esiPublicAll("/markets/"+o.region_id+"/orders/?order_type=sell&type_id="+o.type_id).catch(()=>[]), pcFetch("/markets/"+o.region_id+"/history/?type_id="+o.type_id) ]);
+    [pool, hist] = await Promise.all([ esiPublicAll("/markets/"+site.regionId+"/orders/?order_type=sell&type_id="+o.type_id).catch(()=>[]), pcFetch("/markets/"+site.regionId+"/history/?type_id="+o.type_id) ]);
     PC_CACHE.set(key, { t:Date.now(), pool, hist });
   }
-  const sb = ordersCache && ordersCache.books && ordersCache.books.structBook && ordersCache.books.structBook[o.location_id];
-  if(Array.isArray(sb)) pool = pool.concat(sb.map(x=>Object.assign({}, x, { system_id:x.system_id ?? o._sysId })));
+  const sb = ordersCache && ordersCache.books && ordersCache.books.structBook && ordersCache.books.structBook[site.locId];
+  if(Array.isArray(sb)) pool = pool.concat(sb.map(x=>Object.assign({}, x, { system_id:x.system_id ?? site.sysId })));
   const since = Date.now()-90*86400000;
-  const ownTx = allTx().filter(t=>!t.is_buy && t.type_id === o.type_id && t.location_id === o.location_id && Date.parse(t.date) > since).map(t=>({ q:t.quantity, p:t.unit_price, d:Date.parse(t.date) }));
+  const ownTx = allTx().filter(t=>!t.is_buy && t.type_id === o.type_id && t.location_id === site.locId && Date.parse(t.date) > since).map(t=>({ q:t.quantity, p:t.unit_price, d:Date.parse(t.date) }));
   return { pool, hist, ownTx, hubPool:null };
 }
 // Distance, in jumps, from the system of the order to the systems of the competing orders (only those that could matter).
 async function pcJumpsLoad(){
   const s = pcState; if(!s || !s.data || s.data.jumps || demoMode) return;
-  const o = s.order; if(!o._sysId){ s.data.jumps = {}; return; }
-  const want = {}; s.data.pool.forEach(x=>{ if(x.type_id === o.type_id && !x.is_buy_order && x.system_id && x.system_id !== o._sysId && x.price <= o.price*1.5) want[x.system_id] = Math.min(want[x.system_id] ?? Infinity, x.price); });
+  const o = s.order, site = pcSite(o); if(!site.sysId){ s.data.jumps = {}; return; }
+  const want = {}; s.data.pool.forEach(x=>{ if(x.type_id === o.type_id && !x.is_buy_order && x.system_id && x.system_id !== site.sysId && x.price <= o.price*1.5) want[x.system_id] = Math.min(want[x.system_id] ?? Infinity, x.price); });
   const ids = Object.keys(want).sort((a,b)=>want[a]-want[b]).slice(0, 30).map(Number), jm = {};
-  let i = 0; await Promise.all([0,1,2,3].map(async ()=>{ while(i < ids.length){ const sys = ids[i++]; try{ const j = await routeJumps(o._sysId, sys, true); if(j !== null && j !== undefined) jm[sys] = j; }catch(e){} } }));
+  let i = 0; await Promise.all([0,1,2,3].map(async ()=>{ while(i < ids.length){ const sys = ids[i++]; try{ const j = await routeJumps(site.sysId, sys, true); if(j !== null && j !== undefined) jm[sys] = j; }catch(e){} } }));
   s.data.jumps = jm;
 }
 function pcFindOrder(id){ return ordersCache && ordersCache.orders.find(x=>String(x.order_id) === String(id)); }
@@ -7733,11 +7760,11 @@ async function pcHubPool(){
 }
 function pcCompute(){
   const s = pcState, o = s.order, d = s.data, scope = get("pcWhere") || "near", mine = new Set(ordersCache.orders.map(x=>x.order_id));
-  const near = scope === "near" && !!o._sysId, jm = d.jumps || {}, perJump = pcNum("pcJump", 2)/100;
+  const site = pcSite(o), near = scope === "near" && !!site.sysId, jm = d.jumps || {}, perJump = pcNum("pcJump", 2)/100;
   const rivals = d.pool.filter(x=>x.type_id === o.type_id && !x.is_buy_order && !mine.has(x.order_id) &&
-    (scope === "region" || scope === "near" || (scope === "system" ? x.system_id === o._sysId : x.location_id === o.location_id))).map(x=>{
+    (scope === "region" || scope === "near" || (scope === "system" ? x.system_id === site.sysId : x.location_id === site.locId))).map(x=>{
       if(!near) return { price:x.price, raw:x.price, volume_remain:x.volume_remain };
-      const j = x.location_id === o.location_id ? 0 : (x.system_id === o._sysId ? 0.5 : (jm[x.system_id] ?? 10));   // unknown distance counts as far
+      const j = x.location_id === site.locId ? 0 : (x.system_id === site.sysId ? 0.5 : (jm[x.system_id] ?? 10));   // unknown distance counts as far
       return { price:x.price*(1+Math.min(0.25, perJump*j)), raw:x.price, jumps:j, volume_remain:x.volume_remain };
     });
   const n = d.ownTx.reduce((a,t)=>a+1, 0), qty = d.ownTx.reduce((a,t)=>a+t.q, 0);
@@ -7747,7 +7774,7 @@ function pcCompute(){
   const hubBest = hubPrices.length ? Math.min.apply(null, hubPrices) : null;
   const cost = pcCostFor(o.type_id), fee = feeSales() + feeBroker();
   const res = pcAnalyze({ order:o, rivals, hist:d.hist, own, hubBest, step:pcNum("pcStep", 0.01), haulPct:pcNum("pcHaul", 10), maxDays:pcNum("pcDays", 7), scope:near || scope !== "near" ? scope : "region", cost:cost ? cost.unit : null, fee, margin:pcNum("pcMargin", 10) });
-  return { res, rivals:rivals.sort((a,b)=>a.price-b.price), own, hubBest, scope, cost, fee };
+  return { res, rivals:rivals.sort((a,b)=>a.price-b.price), own, hubBest, scope, cost, fee, site };
 }
 function pcSel(id, opts, cur){ return '<select id="'+id+'" data-on-change="pcSet">'+opts.map(([v,t])=>'<option value="'+escHtml(v)+'"'+(String(v) === String(cur) ? ' selected' : '')+'>'+escHtml(t)+'</option>').join("")+'</select>'; }
 // Re-drawing the panel removes the box you are typing in, which makes the browser fire blur/change for it while the old panel is still being replaced: draw one at a time.
@@ -7767,7 +7794,8 @@ function pcRenderNow(){
   const rivalsHtml = c.rivals.length ? c.rivals.slice(0,6).map(x=>fmtQty(x.volume_remain)+' @ '+fmtMoney(x.raw !== undefined ? x.raw : x.price)+(x.jumps > 0 ? ' <span class="sub">('+escHtml(pcJumpTxt(x.jumps))+(x.price-x.raw > 0.005 ? ', counts as '+fmtMoney(x.price) : '')+')</span>' : '')).join('<br>')+(c.rivals.length > 6 ? '<br><span class="sub">+ '+(c.rivals.length-6)+' more</span>' : '') : '<span class="sub">nobody else sells it here</span>';
   box.innerHTML = '<div class="panel"><div class="flex" style="justify-content:space-between;align-items:center"><b>Price check: '+escHtml(nm)+'</b><button class="small secondary" data-on-click="pcClose">Close</button></div>'+
     '<div class="sub" style="margin:4px 0 8px">Your price '+fmtMoney(o.price)+' · '+fmtQty(o.volume_remain)+' left. This only suggests a price; change the order in the game.</div>'+
-    '<div class="flex" style="gap:10px;flex-wrap:wrap;margin-bottom:8px"><label class="sub">Where I sell '+pcSel("pcWhere",[["near","nearby, counting distance"],["station","this station only"],["system","this system only"],["region","whole region, ignoring distance"]], c.scope)+'</label>'+
+    '<div class="flex" style="gap:10px;flex-wrap:wrap;margin-bottom:8px"><label class="sub">I sell at '+pcSel("pcSite", pcSites(o).map(x=>[x.key, x.label]).concat([["new","Another station (type its name)…"]]), c.site.key)+'</label>'+
+    '<label class="sub">Compare with '+pcSel("pcWhere",[["near","nearby, counting distance"],["station","this station only"],["system","this system only"],["region","whole region, ignoring distance"]], c.scope)+'</label>'+
     '<label class="sub">I prefer '+pcSel("pcMode",[["fast","selling fast"],["balanced","balanced"],["max","maximum profit"]], mode)+'</label>'+
     '<label class="sub">Reference hub '+pcSel("pcHub", Object.keys(PC_HUBS).map(k=>[k, PC_HUBS[k]]), get("pcHub")||"")+'</label>'+
     '<label class="sub">Price step <input type="number" id="pcStep" min="0.01" step="0.01" value="'+escHtml(pcNum("pcStep", 0.01))+'" style="width:80px" data-on-change="pcSet"></label>'+
@@ -7775,6 +7803,8 @@ function pcRenderNow(){
     '<label class="sub" title="The highest price is limited to what should still sell in this time at the market\'s turnover">Sell within (days) <input type="number" id="pcDays" min="1" max="365" step="1" value="'+escHtml(pcNum("pcDays", 7))+'" style="width:60px" data-on-change="pcSet"></label>'+
     '<label class="sub">Minimum profit % of cost <input type="number" id="pcMargin" min="0" max="1000" step="1" value="'+escHtml(pcNum("pcMargin", 10))+'" style="width:60px" data-on-change="pcSet"></label>'+
     (get("pcHub") ? '<label class="sub">Hauling margin % <input type="number" id="pcHaul" min="0" max="100" step="1" value="'+escHtml(pcNum("pcHaul", 10))+'" style="width:60px" data-on-change="pcSet"></label>' : '')+'</div>'+
+    (pcState.askOther || pcState.otherErr ? '<div style="margin-bottom:8px"><label class="sub">Station name <input type="text" id="pcOtherName" placeholder="e.g. Rens VI - Moon 8 - Brutor Tribe Treasury" style="width:380px" maxlength="100" data-on-change="pcSet"></label>'+(pcState.otherErr ? ' <span class="bad">'+escHtml(pcState.otherErr)+'</span>' : '')+'</div>' : '')+
+    (c.site.key !== "" ? '<div class="sub" style="margin-bottom:6px">The prices below are for selling at <b>'+escHtml(c.site.label.replace(/ \(.*\)$/, ""))+'</b>. Your order is at '+escHtml(locLabel((ordersCache.infos||{})[locKey(o.location_id)], o.location_id))+'.</div>' : '')+
     costHtml+
     (r.fast ? '<table><thead><tr><th>Strategy</th><th>Suggested price</th><th>Compared with now</th>'+(r.cost ? '<th>Profit per item</th><th>Profit for '+escHtml(fmtQty(o.volume_remain))+'</th>' : '')+'<th>Est. time to sell</th><th>How it is worked out</th></tr></thead><tbody>'+row("fast","Sell fast")+row("balanced","Balanced")+row("max","Maximum profit")+'</tbody></table>' : '')+
     (r.warnings.length ? '<div style="margin-top:8px">'+r.warnings.map(w=>'<div class="bad" style="margin:2px 0">⚠ '+escHtml(w)+'</div>').join("")+'</div>' : '')+
@@ -7788,15 +7818,27 @@ function pcRenderNow(){
 }
 async function pcOpen(id){
   const o = pcFindOrder(id); if(!o || o.is_buy_order) return;
-  pcState = { order:o, loading:true, data:null, err:"" }; pcRender(); try{ $("priceCheckBox").scrollIntoView({ block:"nearest" }); }catch(e){}
-  try{ pcState.data = await pcGather(o); await pcHubPool(); if((get("pcWhere") || "near") === "near") await pcJumpsLoad(); pcState.loading = false; }
-  catch(e){ pcState.loading = false; pcState.err = "Could not load the market: "+e.message; }
-  if(pcState && pcState.order === o) pcRender();
+  pcState = { order:o, loading:true, data:null, err:"", askOther:false, otherErr:"" }; pcRender(); try{ $("priceCheckBox").scrollIntoView({ block:"nearest" }); }catch(e){}
+  await pcLoad();
+}
+async function pcLoad(){
+  const s = pcState; if(!s) return; const o = s.order; s.loading = true; s.err = ""; pcRender();
+  try{ s.data = await pcGather(o, pcSite(o)); await pcHubPool(); if((get("pcWhere") || "near") === "near") await pcJumpsLoad(); s.loading = false; }
+  catch(e){ s.loading = false; s.err = "Could not load the market: "+e.message; }
+  if(pcState === s) pcRender();
 }
 const PC_UI = {
   priceCheck: e=>{ const b = e && e.target && e.target.closest && e.target.closest("[data-id]"); if(b) pcOpen(b.getAttribute("data-id")); },
   pcClose: ()=>{ pcState = null; pcRender(); },
-  pcSet: async e=>{ const t = e && e.target; if(!t || !t.id || !pcState) return; const ok = ["pcWhere","pcMode","pcHub","pcStep","pcHaul","pcMargin","pcCost","pcJump","pcDays"]; if(!ok.includes(t.id)) return; const v = String(t.value);
+  pcSet: async e=>{ const t = e && e.target; if(!t || !t.id || !pcState) return; const ok = ["pcWhere","pcMode","pcHub","pcStep","pcHaul","pcMargin","pcCost","pcJump","pcDays","pcSite","pcOtherName"]; if(!ok.includes(t.id)) return; const v = String(t.value);
+    if(t.id === "pcSite"){
+      if(v === "new"){ pcState.askOther = true; pcRender(); return; }
+      if(!pcSites(pcState.order).some(x=>x.key === v)) return; pcState.askOther = false; pcState.otherErr = ""; set("pcSite", v); await pcLoad(); return; }
+    if(t.id === "pcOtherName"){
+      pcState.otherErr = ""; pcState.loading = true; pcRender();
+      try{ const x = await pcResolveStation(v); set("pcOther", JSON.stringify(x)); set("pcSite", "other"); pcState.askOther = false; await pcLoad(); }
+      catch(err){ pcState.loading = false; pcState.otherErr = err.message; pcRender(); }
+      return; }
     if(t.id === "pcCost"){ const m = pcCostMap(), n = parseIsk(v), tid = pcState.order.type_id; if(v.trim() === "") delete m[tid]; else if(isFinite(n) && n > 0) m[tid] = n; else return; set("pc_cost", JSON.stringify(m)); pcRender(); return; }
     if((t.id === "pcStep" || t.id === "pcHaul" || t.id === "pcMargin" || t.id === "pcJump") && !(Number(v) >= 0)) return; if(t.id === "pcDays" && !(Number(v) >= 1)) return; set(t.id, v);
     if(t.id === "pcWhere" && v === "near" && pcState.data && !pcState.data.jumps){ pcState.loading = true; pcRender(); await pcJumpsLoad(); pcState.loading = false; }
@@ -8091,12 +8133,12 @@ const IMPORT_KEYS = {
   flag:   "bpCanBuild bpFullRuns mailNotify mailMarkRead fuelWarn7 fuelWarn3 fuelWarn0 fuelSound alertOn alertSound autoBasket autoMkt basketPopOpen gsHidden hideDesc hideFacNotice hideGraph hideLocalNote stockHidden stockOn updateCheck useContracts",
   num:    "pcStep pcHaul pcMargin pcJump pcDays alertDrop brokerFee salesTax stockDays lastRefresh",
   version:"seenVersion",
-  slug:   "pcWhere pcMode pcHub fuelVol basketBuyMode dateFmt matPriceSide numFmt ordersScope refreshMode sellSide theme timeFmt startPage profitRange",
+  slug:   "pcWhere pcMode pcHub pcSite fuelVol basketBuyMode dateFmt matPriceSide numFmt ordersScope refreshMode sellSide theme timeFmt startPage profitRange",
   slot:   "wpChar",
   names:  "basketRegionsExtra hubSystem matRefSystem missHub gankCustom gankExclude",
   label:  "defaultFacility",
   slots:  "slots corpSlots txChars",
-  json:   "pc_cost basketHubsOff basket_bought basket_saved bp_me bpc_manual built_store catnames contract_store facilities facilityState factioninfo grpcat invEdit invOff invjobs itemindex job_me jobfee_store journal_store loginScopesSel mktFold mktRegions profitAlerts profitPrev regionlist rpHist sysinfo typecat writeoffs tx_store"
+  json:   "pc_cost pcOther basketHubsOff basket_bought basket_saved bp_me bpc_manual built_store catnames contract_store facilities facilityState factioninfo grpcat invEdit invOff invjobs itemindex job_me jobfee_store journal_store loginScopesSel mktFold mktRegions profitAlerts profitPrev regionlist rpHist sysinfo typecat writeoffs tx_store"
 };
 const IMPORT_EXACT = {};
 Object.keys(IMPORT_KEYS).forEach(t=>IMPORT_KEYS[t].split(" ").forEach(k=>{ IMPORT_EXACT["eve_"+k] = t; }));
