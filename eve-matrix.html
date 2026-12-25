@@ -242,7 +242,8 @@
   .mailtoast{position:fixed;right:16px;bottom:16px;z-index:60;max-width:340px;padding:10px 28px 10px 12px;border-radius:8px;border:1px solid var(--accent);background:var(--panel,#1b2230);box-shadow:0 6px 24px rgba(0,0,0,.45);cursor:pointer}
   .mailbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;padding:6px;border-bottom:1px solid var(--line,rgba(128,128,128,.25))}
   .mailrow:hover{background:rgba(128,128,128,.12)} .mailrow.sel{background:rgba(128,128,128,.22)}
-  .mailrow.unread .mailwho,.mailrow.unread .mailsub{font-weight:700}
+  .mailrow.unread,.mailrow.unread *{font-weight:800}
+  .mailrow:not(.unread){font-weight:400}
   .mailwho{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .mailsub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.9}
   .mailbody{white-space:pre-wrap;word-break:break-word;font:inherit;margin:0;padding:8px;border:1px solid rgba(128,128,128,.25);border-radius:6px;max-height:55vh;overflow:auto}
   #nav_structures::before{content:"\265C\FE0E";display:inline-block;width:18px;font-size:14px;line-height:1;text-align:center;vertical-align:-1px;opacity:.85}
