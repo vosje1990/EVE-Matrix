@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- Security policy: only the app's own script runs (no inline handlers), no outside styles, fonts or frames, and connections and images only to the services the app uses. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-beJcnYhXnVckLjT2RYl5hOTlawAmnzRAGNKcCwEO8pM='; style-src 'unsafe-inline'; img-src data: blob: https://images.evetech.net https://web.ccpgamescdn.com; connect-src https://esi.evetech.net https://login.eveonline.com https://ref-data.everef.net https://market.fuzzwork.co.uk https://raw.githubusercontent.com; font-src data:; media-src 'none'; object-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CnBAh3HeCYRsWLlZB6KgTSV7TOJPS8V2h1cpyRphDUw='; style-src 'unsafe-inline'; img-src data: blob: https://images.evetech.net https://web.ccpgamescdn.com; connect-src https://esi.evetech.net https://login.eveonline.com https://ref-data.everef.net https://market.fuzzwork.co.uk https://raw.githubusercontent.com; font-src data:; media-src 'none'; object-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
 <!-- Contact for CCP (optional): put an email address or Discord name in content="" below. Safe to edit by hand. -->
 <meta name="contact-for-ccp" content="">
 <title>EVE Matrix</title>
@@ -340,7 +340,7 @@
     <button id="nav_basket" data-on-click="h6">Basket</button>
     <button id="nav_inventory" data-on-click="h7">Inventory</button>
     <button id="nav_orders" data-on-click="h8">Market Orders <span class="navbadge" id="navOrdersBadge" style="display:none;background:var(--bad);color:#fff" title="Orders that are undercut or outbid"></span></button>
-    <button id="nav_mail" style="display:none" data-on-click="mailNav" title="Shown only while a logged-in character has the 'Read mail' permission">Mail <span class="navbadge" id="navMailBadge" style="display:none" title="Unread mails"></span></button>
+    <button id="nav_mail" style="display:none" data-on-click="mailNav" title="Shown only while a logged-in character has the 'Read mail' permission">EVE Mail <span class="navbadge" id="navMailBadge" style="display:none" title="Unread mails in all mailboxes"></span></button>
     <button id="nav_structures" style="display:none" data-on-click="structNav" title="Shown only while a logged-in character can read your corporation's structures">Corp Structures</button>
   </div>
   <div class="navgroup">
@@ -850,7 +850,7 @@
 
 <div id="mailToast" class="mailtoast" data-on-click="mailToastOpen" role="status" style="display:none"></div>
 <div id="page_mail" class="page">
-  <h2 style="margin:0 0 8px">Mail</h2>
+  <h2 style="margin:0 0 8px">EVE Mail</h2>
   <div class="panel">
     <div id="mailTop" style="margin-bottom:6px"></div>
     <div id="mailInfo" class="sub" style="margin:0 0 6px"></div>
@@ -1322,7 +1322,7 @@ function fmtQty(n){ return (Number(n)||0).toLocaleString(numLocale()); }
 // ---------- page navigation ----------
 const PAGE_ORDER = ["updates","dashboard","blueprints","basket","inventory","orders","mail","structures","jobs","transactions","mfgprofit","tradeprofit","corpfin","market","costindex","characters","settings","setup","diagnostics","about"];
 const LOGIN_PAGES = ["dashboard","blueprints","basket","inventory","mail","structures","jobs","transactions","mfgprofit","tradeprofit","corpfin","orders"];
-const PAGE_TITLES = {dashboard:"Dashboard",blueprints:"Blueprints",basket:"Basket",inventory:"Inventory",jobs:"Industry Jobs",transactions:"Transactions",mfgprofit:"Manufacturing Profits",tradeprofit:"Trading Profits",corpfin:"Corp Finances",orders:"Market Orders",mail:"Mail",structures:"Corp Structures"};
+const PAGE_TITLES = {dashboard:"Dashboard",blueprints:"Blueprints",basket:"Basket",inventory:"Inventory",jobs:"Industry Jobs",transactions:"Transactions",mfgprofit:"Manufacturing Profits",tradeprofit:"Trading Profits",corpfin:"Corp Finances",orders:"Market Orders",mail:"EVE Mail",structures:"Corp Structures"};
 // The menu follows the page; when it is taller than the window it scrolls with the page until its bottom shows, then stays put.
 function fitSidebar(){
   const sb = document.querySelector(".sidebar"); if(!sb) return;
@@ -4483,7 +4483,10 @@ function renderHistoryChart(hist, label){
 // Claude maintains this list: add a new entry at the TOP of CHANGELOG for every app change.
 const CHANGELOG = [
   { version:"2.63.0", date:"2026-12-25", title:"Blueprints you can build now", changes:[
-    "New: Market Orders: a 'Price check' button on every sell order. You choose the station you sell at (this order's station, one of your other order stations, a trade hub, or any NPC station you type in) and it compares your price with the competing orders around it (the whole region, but an order further away counts as a bit more expensive for every jump, because buyers are lazy; you set how much), or only this station or system. It shows the market's turnover and your own recent sales there, can use a trade hub as a price ceiling, and suggests three prices: sell fast, balanced and maximum profit, each with an estimated time to sell. The maximum price is limited to what should still sell within the number of days you choose, so a slow item is not priced out of the market. It works for busy trade hubs and for thin markets such as mission hubs. It knows what the item costs you (your last production jobs, otherwise a blueprint estimate, otherwise your purchases, or a cost you type in), counts your sales tax and broker fee, shows the profit per item at each price and never suggests a price under your minimum profit (default 10% of cost). It only suggests; changing the order is done in the game",
+    "New: Market Orders: a 'Price check' button on every sell order. You choose the station you sell at (this order's station, one of your other order stations, a trade hub, or any NPC station you type in) and it compares your price with the competing orders around it (the whole region, but an order further away counts as a bit more expensive for every jump, because buyers are lazy; you set how much), or only this station or system. It shows the market's turnover and your own recent sales there, and suggests three prices: sell fast, balanced and maximum profit, each with an estimated time to sell. The maximum price is limited to what should still sell within the number of days you choose, so a slow item is not priced out of the market. It works for busy trade hubs and for thin markets such as mission hubs. It knows what the item costs you (your last production jobs, otherwise a blueprint estimate, otherwise your purchases, or a cost you type in), counts your sales tax and broker fee, shows the profit per item at each price and never suggests a price under your minimum profit (default 10% of cost). It only suggests; changing the order is done in the game",
+    "New: Market Orders: click a column heading to sort your sell and buy orders by item, price, amount, location, region, expiry, owner or status (undercut orders first)",
+    "Improved: The Mail page is now called EVE Mail. Every character has its own mailbox: you only see the mail of the character you pick, a reply is always sent by the character that received the mail (and says so), and a new-mail notice opens the mailbox it is about",
+    "Changed: Price check no longer has a reference hub or hauling margin (they only matter for hauling, not for manufacturing). Pick the station you sell at instead",
     "New: Blueprints page: tickbox 'Only blueprints I can build now' hides every blueprint whose materials (one run, with your ME and facility) are not in your stock. The Inventory page and its character selection decide what counts as stock",
     "New: Blueprints page: tickbox 'Copies: only if materials cover all their runs' hides a blueprint copy (for example a T2 copy from invention) unless your stock covers the materials for all the runs left on it. Originals are not affected. When you own several copies of one blueprint, the app shows the one with the best ME, so that is the copy it checks",
     "New: item icons in the Dashboard stock warnings, the Basket (jobs, shopping list and material lists) and the blueprint material breakdown. Icons that EVE has no plain image for (blueprints) fall back to the blueprint image",
@@ -5077,7 +5080,7 @@ const FAQ_GROUPS = [
 ],
 [
 "What does the 'Price check' button on a sell order do?",
-"You pick the station you sell at: this order's station, another station of yours, one of the trade hubs, or an NPC station you type in. It compares the order with the competing sell orders in that station's region. An order that is further away counts as a bit more expensive for every jump (2% by default, you can change it), because buyers prefer to stay close. You can also compare only this station or system. It shows the market's turnover and your own recent sales there, and suggests three prices: sell fast, balanced and maximum profit, with an estimated time to sell. In a thin market (a mission hub, say) your own sales count for more than the order book, and an optional reference hub works as a price ceiling. It also knows your cost per item (from your last production jobs, else a blueprint estimate, else what you paid, or a cost you type in), counts your sales tax and broker fee, shows the profit at each price and never suggests a price under your minimum profit. The highest price is capped at what should still sell within the days you choose. It only suggests: the app cannot change orders in the game. The suggested prices are estimates from a snapshot of the market.",
+"You pick the station you sell at: this order's station, another station of yours, one of the trade hubs, or an NPC station you type in. It compares the order with the competing sell orders in that station's region. An order that is further away counts as a bit more expensive for every jump (2% by default, you can change it), because buyers prefer to stay close. You can also compare only this station or system. It shows the market's turnover and your own recent sales there, and suggests three prices: sell fast, balanced and maximum profit, with an estimated time to sell. In a thin market (a mission hub, say) your own sales count for more than the order book. It also knows your cost per item (from your last production jobs, else a blueprint estimate, else what you paid, or a cost you type in), counts your sales tax and broker fee, shows the profit at each price and never suggests a price under your minimum profit. The highest price is capped at what should still sell within the days you choose. It only suggests: the app cannot change orders in the game. The suggested prices are estimates from a snapshot of the market.",
 ],
 [
 "Can I read and send EVE mail in the app?",
@@ -7594,15 +7597,18 @@ async function checkUndercuts(orders){ const books = await fetchOrderBooks(order
 function renderOrdersTables(){
   if(!ordersCache) return;
   const { orders, names, infos, warn } = ordersCache;
+  const daysLeft = o=>Math.max(0,Math.ceil(o.duration-(Date.now()-new Date(o.issued).getTime())/86400000));
+  // Status order: undercut or outbid first (the biggest gap first), then unknown, then fine.
+  const statusRank = o=>{ const s = o._status; if(!s) return 1500; const m = String(s.note).match(/\(([\d.]+)%\)/), pct = m ? Number(m[1]) : 0; return (s.state === "bad" ? 0 : s.state === "ok" ? 2000 : 1000) + (s.state === "bad" ? -pct : 0); };
   const cols = [
-    {label:"Item", w:2, render:o=>itemCell(o.type_id, names[o.type_id]||("type "+o.type_id))},
-    {label:"Price", w:1.1, render:o=>fmtMoney(o.price)},
-    {label:"Remaining / total", w:1.1, render:o=>fmtQty(o.volume_remain)+" / "+fmtQty(o.volume_total)},
-    {label:"Location", w:2, render:o=>locLabel(infos[locKey(o.location_id)], o.location_id)},
-    {label:"Region", w:1, render:o=>names[o.region_id]||"—"},
-    {label:"Expires", w:.8, render:o=>Math.max(0,Math.ceil(o.duration-(Date.now()-new Date(o.issued).getTime())/86400000))+"d"},
-    {label:"Owner", w:1, render:o=>srcLabel(o._src)},
-    {label:"Status", w:2, render:o=>orderStatusHtml(o)}
+    {label:"Item", w:2, sort:o=>(names[o.type_id]||("type "+o.type_id)).toLowerCase(), render:o=>itemCell(o.type_id, names[o.type_id]||("type "+o.type_id))},
+    {label:"Price", w:1.1, sort:o=>o.price, render:o=>fmtMoney(o.price)},
+    {label:"Remaining / total", w:1.1, sort:o=>o.volume_remain, render:o=>fmtQty(o.volume_remain)+" / "+fmtQty(o.volume_total)},
+    {label:"Location", w:2, sort:o=>locLabel(infos[locKey(o.location_id)], o.location_id).toLowerCase(), render:o=>locLabel(infos[locKey(o.location_id)], o.location_id)},
+    {label:"Region", w:1, sort:o=>String(names[o.region_id]||"").toLowerCase(), render:o=>names[o.region_id]||"—"},
+    {label:"Expires", w:.8, sort:daysLeft, render:o=>daysLeft(o)+"d"},
+    {label:"Owner", w:1, sort:o=>String(srcLabel(o._src)).toLowerCase(), render:o=>srcLabel(o._src)},
+    {label:"Status", w:2, sort:statusRank, render:o=>orderStatusHtml(o)}
   ];
   const pcCol = {label:"Price check", w:1.2, render:o=>'<button class="small secondary" data-on-click="priceCheck" data-id="'+escHtml(o.order_id)+'" title="Compare with the market and get suggested prices">Price check</button>'};
   const sellCols = cols.concat([pcCol]);
@@ -7614,9 +7620,8 @@ function renderOrdersTables(){
   st("ordersStatus", fmtQty(orders.length)+" open orders"+(bad?" — "+bad+" undercut or outbid (compared with other orders in "+SCOPE_WORDS[ordersScope()]+").":".")+(warn&&warn.length?"\n"+warn.join("\n"):"")+(ordersCache.timing?"\n"+ordersCache.timing:""));
 }
 // ================= PRICE CHECK (sell orders) =================
-// For one sell order: the competing orders where you want to sell, the market's turnover, your own sales there, an optional trade hub as a
-// price ceiling, and three suggested prices: sell fast, balanced, maximum profit. It only suggests; the app cannot change orders in the game.
-const PC_HUBS = { "": "No reference hub", "10000002|30000142":"Jita", "10000043|30002187":"Amarr", "10000032|30002659":"Dodixie", "10000030|30002510":"Rens", "10000042|30002053":"Hek" };
+// For one sell order: the competing orders where you want to sell, the market's turnover, your own sales there, and
+// three suggested prices: sell fast, balanced, maximum profit. It only suggests; the app cannot change orders in the game.
 const PC_CACHE = new Map();
 // NPC stations that are always offered as a place to sell (id: name, system, region)
 const PC_STATIONS = { 60003760:["Jita IV - Moon 4 - Caldari Navy Assembly Plant", 30000142, 10000002], 60008494:["Amarr VIII (Oris) - Emperor Family Academy", 30002187, 10000043],
@@ -7647,7 +7652,7 @@ function pcNum(k, d){ const v = Number(get(k)); return isFinite(v) && get(k) !==
 function pcRound(p){ return Math.round(p*100)/100; }
 // Pure calculation (no network, no page): easy to test.
 //  inp = { order:{price, volume_remain}, rivals:[{price (what a buyer effectively pays, distance included), raw, jumps, volume_remain}], hist:[{average, volume, ...}] (oldest first), own:{n, qty, avg, min, max, spanDays}|null,
-//          hubBest:number|null, step, haulPct, maxDays, scope, cost:number|null (per item), fee:fraction (sales tax + broker fee), margin:percent of cost }
+//          step, maxDays, scope, cost:number|null (per item), fee:fraction (sales tax + broker fee), margin:percent of cost }
 function pcAnalyze(inp){
   const step = Math.max(0.01, Number(inp.step) || 0.01), rivals = (inp.rivals || []).slice().sort((a,b)=>a.price-b.price), h = (inp.hist || []).slice(-30), own = inp.own || null;
   const hvol = h.reduce((a,x)=>a+(x.volume||0), 0), hv = h.length ? hvol/h.length : 0, hAvg = hvol ? h.reduce((a,x)=>a+(x.average||0)*(x.volume||0), 0)/hvol : 0;
@@ -7673,8 +7678,7 @@ function pcAnalyze(inp){
       balanced = { price:pcRound(Math.max(fast.price, bp)), note:"about 2 days of normal sales are listed ahead of you" };
     } else if(rivals.length){ balanced = { price:pcRound(rivals[Math.floor(rivals.length/2)].price), note:"the middle of the competing prices (no turnover data)" }; }
     else balanced = { price:fast.price, note:fast.note };
-    let top = Math.max(p75, ref, balanced.price), cap = null;
-    if(inp.hubBest){ cap = inp.hubBest*(1+(Number(inp.haulPct)||0)/100); if(top > cap) top = cap; }
+    let top = Math.max(p75, ref, balanced.price);
     top = Math.max(top, balanced.price);
     // Low turnover: a high price is no use if it takes forever. Cap the top price at what should still sell within the days you gave.
     const maxDays = Number(inp.maxDays) > 0 ? Number(inp.maxDays) : 0; let timeLimit = null, limited = false;
@@ -7683,12 +7687,11 @@ function pcAnalyze(inp){
       if(allow < 0) timeLimit = fast.price; else for(const r of rivals){ cum += r.volume_remain||0; if(cum > allow){ timeLimit = Math.max(fast.price, r.price - step); break; } }
     }
     if(timeLimit !== null && top > timeLimit){ top = Math.max(timeLimit, balanced.price); limited = true; }
-    max = { price:pcRound(top), note:(limited ? "the highest price that should still sell within "+maxDays+" days at this turnover" : inp.hubBest ? "the top of the recent price range, capped at the hub price plus "+(Number(inp.haulPct)||0)+"% for hauling" : "the top of the recent price range (75th percentile of daily averages)") };
+    max = { price:pcRound(top), note:(limited ? "the highest price that should still sell within "+maxDays+" days at this turnover" : "the top of the recent price range (75th percentile of daily averages)") };
     // Cost: never suggest a price that earns less than the minimum profit (sales tax and broker fee included).
     if(cost){
       [fast, balanced, max].forEach(x=>{ if(x.price < floor){ x.marketPrice = x.price; x.price = floor; x.raised = true; x.note += "; raised to your minimum price"; } });
       if(rivals.length && rivals[0].price < floor) warnings.push("The lowest competing price ("+rivals[0].price+") is under your minimum price ("+floor+"). Matching it would earn "+pcRound(rivals[0].price*(1-fee)-cost)+" per item after fees.");
-      if(inp.hubBest && floor > inp.hubBest*(1+(Number(inp.haulPct)||0)/100)) warnings.push("The hub price plus the hauling margin is under your minimum price, so hauling to the hub would not pay.");
       if(inp.order.price < floor) warnings.push("Your current price ("+inp.order.price+") is under your minimum price ("+floor+").");
       [fast, balanced, max].forEach(x=>{ x.profit = pcRound(x.price*(1-fee)-cost); x.profitPct = x.profit/cost*100; x.total = x.profit*(inp.order.volume_remain||0); });
     }
@@ -7699,7 +7702,7 @@ function pcAnalyze(inp){
     if(!h.length) warnings.push("No market history for this item in this region.");
     if(!busy && !(own && own.n >= 3)) warnings.push("Thin market and not enough sales of yours here: treat these prices as a guess.");
   }
-  return { market: busy ? "busy" : "thin", rivalsN:rivals.length, perDay, basis, hv, hAvg, p75, fast, balanced, max, warnings, floor, breakeven, cost:Number(inp.cost) > 0 ? Number(inp.cost) : null, aheadNow:ahead(inp.order.price), cap: inp.hubBest ? inp.hubBest*(1+(Number(inp.haulPct)||0)/100) : null };
+  return { market: busy ? "busy" : "thin", rivalsN:rivals.length, perDay, basis, hv, hAvg, p75, fast, balanced, max, warnings, floor, breakeven, cost:Number(inp.cost) > 0 ? Number(inp.cost) : null, aheadNow:ahead(inp.order.price) };
 }
 // What one item costs you. Your own entry first, then what your production jobs really cost, then a blueprint estimate, then what you paid on the market.
 function pcCostMap(){ try{ const m = JSON.parse(get("pc_cost")||"{}"); return m && typeof m === "object" ? m : {}; }catch(e){ return {}; } }
@@ -7725,7 +7728,7 @@ async function pcGather(o, site){
   if(demoMode){      // made-up, deterministic data
     const base = o.price, pool = [0.97,1.02,1.04,1.07,1.1,1.15].map((f,i)=>({ order_id:-(i+1), type_id:o.type_id, price:pcRound(base*f), volume_remain:200+i*150, location_id:i < 3 ? site.locId : site.locId+i, system_id:i < 3 ? site.sysId : 9000+i, is_buy_order:false }));
     const hist = Array.from({length:30}, (_,i)=>({ date:"d"+i, average:base*(1+((i*7)%9-4)/100), volume:300+((i*13)%11)*40, lowest:base*0.95, highest:base*1.08, order_count:10 }));
-    return { pool, hist, ownTx:[], hubPool:[], jumps:{ 9003:2, 9004:4, 9005:6 } };
+    return { pool, hist, ownTx:[], jumps:{ 9003:2, 9004:4, 9005:6 } };
   }
   const key = site.regionId+"|"+o.type_id, hit = PC_CACHE.get(key); let pool, hist;
   if(hit && Date.now()-hit.t < 300000){ pool = hit.pool; hist = hit.hist; }
@@ -7737,7 +7740,7 @@ async function pcGather(o, site){
   if(Array.isArray(sb)) pool = pool.concat(sb.map(x=>Object.assign({}, x, { system_id:x.system_id ?? site.sysId })));
   const since = Date.now()-90*86400000;
   const ownTx = allTx().filter(t=>!t.is_buy && t.type_id === o.type_id && t.location_id === site.locId && Date.parse(t.date) > since).map(t=>({ q:t.quantity, p:t.unit_price, d:Date.parse(t.date) }));
-  return { pool, hist, ownTx, hubPool:null };
+  return { pool, hist, ownTx };
 }
 // Distance, in jumps, from the system of the order to the systems of the competing orders (only those that could matter).
 async function pcJumpsLoad(){
@@ -7749,15 +7752,6 @@ async function pcJumpsLoad(){
   s.data.jumps = jm;
 }
 function pcFindOrder(id){ return ordersCache && ordersCache.orders.find(x=>String(x.order_id) === String(id)); }
-async function pcHubPool(){
-  const hub = get("pcHub") || ""; if(!hub || !pcState) return;
-  const o = pcState.order, [reg, sys] = hub.split("|");
-  if(demoMode){ pcState.data.hubPool = [{ price:o.price*1.18, system_id:Number(sys) }]; return; }
-  const key = "hub|"+reg+"|"+o.type_id, hit = PC_CACHE.get(key);
-  if(hit && Date.now()-hit.t < 300000){ pcState.data.hubPool = hit.pool; return; }
-  let pool = []; try{ pool = await esiPublicAll("/markets/"+reg+"/orders/?order_type=sell&type_id="+o.type_id); }catch(e){}
-  PC_CACHE.set(key, { t:Date.now(), pool }); pcState.data.hubPool = pool;
-}
 function pcCompute(){
   const s = pcState, o = s.order, d = s.data, scope = get("pcWhere") || "near", mine = new Set(ordersCache.orders.map(x=>x.order_id));
   const site = pcSite(o), near = scope === "near" && !!site.sysId, jm = d.jumps || {}, perJump = pcNum("pcJump", 2)/100;
@@ -7769,12 +7763,9 @@ function pcCompute(){
     });
   const n = d.ownTx.reduce((a,t)=>a+1, 0), qty = d.ownTx.reduce((a,t)=>a+t.q, 0);
   const own = n ? { n, qty, avg:d.ownTx.reduce((a,t)=>a+t.p*t.q, 0)/qty, min:Math.min.apply(null, d.ownTx.map(t=>t.p)), max:Math.max.apply(null, d.ownTx.map(t=>t.p)), spanDays:Math.max(7, (Date.now()-Math.min.apply(null, d.ownTx.map(t=>t.d)))/86400000) } : null;
-  const hub = get("pcHub") || "", hubSys = hub ? Number(hub.split("|")[1]) : 0;
-  const hubPrices = hubSys && d.hubPool ? d.hubPool.filter(x=>x.system_id === hubSys && !x.is_buy_order).map(x=>x.price) : [];
-  const hubBest = hubPrices.length ? Math.min.apply(null, hubPrices) : null;
   const cost = pcCostFor(o.type_id), fee = feeSales() + feeBroker();
-  const res = pcAnalyze({ order:o, rivals, hist:d.hist, own, hubBest, step:pcNum("pcStep", 0.01), haulPct:pcNum("pcHaul", 10), maxDays:pcNum("pcDays", 7), scope:near || scope !== "near" ? scope : "region", cost:cost ? cost.unit : null, fee, margin:pcNum("pcMargin", 10) });
-  return { res, rivals:rivals.sort((a,b)=>a.price-b.price), own, hubBest, scope, cost, fee, site };
+  const res = pcAnalyze({ order:o, rivals, hist:d.hist, own, step:pcNum("pcStep", 0.01), maxDays:pcNum("pcDays", 7), scope:near || scope !== "near" ? scope : "region", cost:cost ? cost.unit : null, fee, margin:pcNum("pcMargin", 10) });
+  return { res, rivals:rivals.sort((a,b)=>a.price-b.price), own, scope, cost, fee, site };
 }
 function pcSel(id, opts, cur){ return '<select id="'+id+'" data-on-change="pcSet">'+opts.map(([v,t])=>'<option value="'+escHtml(v)+'"'+(String(v) === String(cur) ? ' selected' : '')+'>'+escHtml(t)+'</option>').join("")+'</select>'; }
 // Re-drawing the panel removes the box you are typing in, which makes the browser fire blur/change for it while the old panel is still being replaced: draw one at a time.
@@ -7797,12 +7788,11 @@ function pcRenderNow(){
     '<div class="flex" style="gap:10px;flex-wrap:wrap;margin-bottom:8px"><label class="sub">I sell at '+pcSel("pcSite", pcSites(o).map(x=>[x.key, x.label]).concat([["new","Another station (type its name)…"]]), c.site.key)+'</label>'+
     '<label class="sub">Compare with '+pcSel("pcWhere",[["near","nearby, counting distance"],["station","this station only"],["system","this system only"],["region","whole region, ignoring distance"]], c.scope)+'</label>'+
     '<label class="sub">I prefer '+pcSel("pcMode",[["fast","selling fast"],["balanced","balanced"],["max","maximum profit"]], mode)+'</label>'+
-    '<label class="sub">Reference hub '+pcSel("pcHub", Object.keys(PC_HUBS).map(k=>[k, PC_HUBS[k]]), get("pcHub")||"")+'</label>'+
     '<label class="sub">Price step <input type="number" id="pcStep" min="0.01" step="0.01" value="'+escHtml(pcNum("pcStep", 0.01))+'" style="width:80px" data-on-change="pcSet"></label>'+
     (c.scope === "near" ? '<label class="sub" title="Buyers are lazy: an order this many jumps away is treated as this much % more expensive per jump, so you can charge a bit more than far-away sellers">Extra % buyers accept per jump <input type="number" id="pcJump" min="0" max="10" step="0.5" value="'+escHtml(pcNum("pcJump", 2))+'" style="width:60px" data-on-change="pcSet"></label>' : '')+
     '<label class="sub" title="The highest price is limited to what should still sell in this time at the market\'s turnover">Sell within (days) <input type="number" id="pcDays" min="1" max="365" step="1" value="'+escHtml(pcNum("pcDays", 7))+'" style="width:60px" data-on-change="pcSet"></label>'+
     '<label class="sub">Minimum profit % of cost <input type="number" id="pcMargin" min="0" max="1000" step="1" value="'+escHtml(pcNum("pcMargin", 10))+'" style="width:60px" data-on-change="pcSet"></label>'+
-    (get("pcHub") ? '<label class="sub">Hauling margin % <input type="number" id="pcHaul" min="0" max="100" step="1" value="'+escHtml(pcNum("pcHaul", 10))+'" style="width:60px" data-on-change="pcSet"></label>' : '')+'</div>'+
+    '</div>'+
     (pcState.askOther || pcState.otherErr ? '<div style="margin-bottom:8px"><label class="sub">Station name <input type="text" id="pcOtherName" placeholder="e.g. Rens VI - Moon 8 - Brutor Tribe Treasury" style="width:380px" maxlength="100" data-on-change="pcSet"></label>'+(pcState.otherErr ? ' <span class="bad">'+escHtml(pcState.otherErr)+'</span>' : '')+'</div>' : '')+
     (c.site.key !== "" ? '<div class="sub" style="margin-bottom:6px">The prices below are for selling at <b>'+escHtml(c.site.label.replace(/ \(.*\)$/, ""))+'</b>. Your order is at '+escHtml(locLabel((ordersCache.infos||{})[locKey(o.location_id)], o.location_id))+'.</div>' : '')+
     costHtml+
@@ -7812,7 +7802,6 @@ function pcRenderNow(){
       '<div><div class="sub">Competing sell orders ('+escHtml(c.scope === "region" ? "whole region" : (c.scope === "near" ? "nearby, distance counted" : (c.scope === "system" ? "system" : "station")))+')</div>'+rivalsHtml+'</div>'+
       '<div><div class="sub">Market turnover (whole region, 30 days)</div>'+(pcState.data.hist.length ? fmtQty(Math.round(r.hv))+' per day · average '+fmtMoney(r.hAvg) : '<span class="sub">no history</span>')+'</div>'+
       '<div><div class="sub">Your sales here (90 days)</div>'+(c.own ? c.own.n+' sales · '+fmtQty(c.own.qty)+' items · average '+fmtMoney(c.own.avg)+' (lowest '+fmtMoney(c.own.min)+', highest '+fmtMoney(c.own.max)+')' : '<span class="sub">none</span>')+'</div>'+
-      (get("pcHub") ? '<div><div class="sub">Lowest sell in '+escHtml(PC_HUBS[get("pcHub")] || "the hub")+'</div>'+(c.hubBest ? fmtMoney(c.hubBest) : '<span class="sub">none found</span>')+'</div>' : '')+
     '</div>'+
     '<div class="sub" style="margin-top:8px">'+escHtml(c.res.market === "busy" ? "Busy market ("+c.res.rivalsN+" competing orders): the order book is the main guide." : "Thin market ("+c.res.rivalsN+" competing orders): your own sales count for more than the order book.")+(r.basis ? " Turnover: "+escHtml(r.basis)+"." : "")+'</div></div>';
 }
@@ -7823,14 +7812,14 @@ async function pcOpen(id){
 }
 async function pcLoad(){
   const s = pcState; if(!s) return; const o = s.order; s.loading = true; s.err = ""; pcRender();
-  try{ s.data = await pcGather(o, pcSite(o)); await pcHubPool(); if((get("pcWhere") || "near") === "near") await pcJumpsLoad(); s.loading = false; }
+  try{ s.data = await pcGather(o, pcSite(o)); if((get("pcWhere") || "near") === "near") await pcJumpsLoad(); s.loading = false; }
   catch(e){ s.loading = false; s.err = "Could not load the market: "+e.message; }
   if(pcState === s) pcRender();
 }
 const PC_UI = {
   priceCheck: e=>{ const b = e && e.target && e.target.closest && e.target.closest("[data-id]"); if(b) pcOpen(b.getAttribute("data-id")); },
   pcClose: ()=>{ pcState = null; pcRender(); },
-  pcSet: async e=>{ const t = e && e.target; if(!t || !t.id || !pcState) return; const ok = ["pcWhere","pcMode","pcHub","pcStep","pcHaul","pcMargin","pcCost","pcJump","pcDays","pcSite","pcOtherName"]; if(!ok.includes(t.id)) return; const v = String(t.value);
+  pcSet: async e=>{ const t = e && e.target; if(!t || !t.id || !pcState) return; const ok = ["pcWhere","pcMode","pcStep","pcMargin","pcCost","pcJump","pcDays","pcSite","pcOtherName"]; if(!ok.includes(t.id)) return; const v = String(t.value);
     if(t.id === "pcSite"){
       if(v === "new"){ pcState.askOther = true; pcRender(); return; }
       if(!pcSites(pcState.order).some(x=>x.key === v)) return; pcState.askOther = false; pcState.otherErr = ""; set("pcSite", v); await pcLoad(); return; }
@@ -7840,9 +7829,8 @@ const PC_UI = {
       catch(err){ pcState.loading = false; pcState.otherErr = err.message; pcRender(); }
       return; }
     if(t.id === "pcCost"){ const m = pcCostMap(), n = parseIsk(v), tid = pcState.order.type_id; if(v.trim() === "") delete m[tid]; else if(isFinite(n) && n > 0) m[tid] = n; else return; set("pc_cost", JSON.stringify(m)); pcRender(); return; }
-    if((t.id === "pcStep" || t.id === "pcHaul" || t.id === "pcMargin" || t.id === "pcJump") && !(Number(v) >= 0)) return; if(t.id === "pcDays" && !(Number(v) >= 1)) return; set(t.id, v);
+    if((t.id === "pcStep" || t.id === "pcMargin" || t.id === "pcJump") && !(Number(v) >= 0)) return; if(t.id === "pcDays" && !(Number(v) >= 1)) return; set(t.id, v);
     if(t.id === "pcWhere" && v === "near" && pcState.data && !pcState.data.jumps){ pcState.loading = true; pcRender(); await pcJumpsLoad(); pcState.loading = false; }
-    if(t.id === "pcHub" && v && pcState.data && !pcState.data.hubPool){ pcState.loading = true; pcRender(); await pcHubPool(); pcState.loading = false; }
     pcRender(); }
 };
 Object.keys(PC_UI).forEach(k=>{ UI_HANDLERS[k] = PC_UI[k]; });
@@ -8131,9 +8119,9 @@ const IMPORT_CHECK = {
 };
 const IMPORT_KEYS = {
   flag:   "bpCanBuild bpFullRuns mailNotify mailMarkRead fuelWarn7 fuelWarn3 fuelWarn0 fuelSound alertOn alertSound autoBasket autoMkt basketPopOpen gsHidden hideDesc hideFacNotice hideGraph hideLocalNote stockHidden stockOn updateCheck useContracts",
-  num:    "pcStep pcHaul pcMargin pcJump pcDays alertDrop brokerFee salesTax stockDays lastRefresh",
+  num:    "pcStep pcMargin pcJump pcDays alertDrop brokerFee salesTax stockDays lastRefresh",
   version:"seenVersion",
-  slug:   "pcWhere pcMode pcHub pcSite fuelVol basketBuyMode dateFmt matPriceSide numFmt ordersScope refreshMode sellSide theme timeFmt startPage profitRange",
+  slug:   "pcWhere pcMode pcSite fuelVol basketBuyMode dateFmt matPriceSide numFmt ordersScope refreshMode sellSide theme timeFmt startPage profitRange",
   slot:   "wpChar",
   names:  "basketRegionsExtra hubSystem matRefSystem missHub gankCustom gankExclude",
   label:  "defaultFacility",
@@ -8404,6 +8392,10 @@ function mailAccess(){ return get("mailAccess") === "1"; }
 function updateMailNav(){ const b = $("nav_mail"); if(b) b.style.display = mailAccess() ? "" : "none"; if(!mailAccess() && curPage === "mail" && b) showPage("dashboard"); }
 function updateMailBadge(){ const b = $("navMailBadge"); if(!b) return; const n = Object.keys(mail.unread).reduce((a,k)=>a+(Number(mail.unread[k])||0),0); b.textContent = n > 99 ? "99+" : n; b.style.display = n ? "" : "none"; }
 function mailChar(){ return mail.chars.find(c=>c.slot === mail.slot) || null; }
+// Every mailbox stays its own: switching character throws away everything that belongs to the previous one (list, opened mail, a mail being written, selections).
+function mailSwitch(slot){
+  mail.slot = String(slot); mail.run++; mail.label = 1; mail.list = []; mail.more = false; mail.open = null; mail.compose = null; mail.msgs = {}; mail.labels = []; mail.sel = {}; mail.confirmDel = false; mail.confirmBulk = false; mail.err = ""; mail.loading = false;
+}
 async function mailScan(){
   if(mailScanning) return; mailScanning = true;
   try{
@@ -8431,7 +8423,7 @@ function mailToast(c, items){
   const t = $("mailToast"); if(!t) return;
   const one = items.length === 1 ? items[0] : null;
   t.innerHTML = '<b>✉️ '+(one ? 'New mail' : items.length+' new mails')+'</b> <span class="sub" style="margin:0">for '+escHtml(c.name)+'</span><div>'+(one ? escHtml(one.who)+': '+escHtml(one.subject) : items.slice(0,3).map(x=>escHtml(x.who)+': '+escHtml(x.subject)).join('<br>'))+'</div><div class="sub" style="margin:4px 0 0">Click to open Mail</div><button class="small secondary" data-on-click="mailToastClose" style="position:absolute;top:4px;right:4px" title="Dismiss">✕</button>';
-  t.style.display = ""; clearTimeout(mailToast.tm); mailToast.tm = setTimeout(()=>{ t.style.display = "none"; }, 20000);
+  t.setAttribute("data-slot", c.slot); t.style.display = ""; clearTimeout(mailToast.tm); mailToast.tm = setTimeout(()=>{ t.style.display = "none"; }, 20000);
 }
 function mailAnnounce(c, items){            // in-app toast + soft sound, and a system notification if the browser allows it
   if(!items.length || !mailNotifyOn()) return;
@@ -8504,7 +8496,7 @@ function renderMail(){
   const top = $("mailTop"); if(!top) return;
   const c = mailChar();
   if(!c){ top.innerHTML = '<span class="sub">No logged-in character has the \'Read mail\' permission. Log in again on the Characters page and tick the mail permissions under Optional extras. They must also be added to the registered app first.</span>'; $("mailFolders").innerHTML = ""; $("mailList").innerHTML = ""; $("mailRead").innerHTML = ""; return; }
-  const sel = mail.chars.length > 1 ? '<select id="mailCharSel" data-on-change="mailChar">'+mail.chars.map(x=>'<option value="'+escHtml(x.slot)+'"'+(x.slot === mail.slot ? ' selected' : '')+'>'+escHtml(x.name)+'</option>').join("")+'</select> ' : '<b>'+escHtml(c.name)+'</b> ';
+  const sel = '<span class="sub" style="margin-right:4px">Mailbox of</span>'+(mail.chars.length > 1 ? '<select id="mailCharSel" data-on-change="mailChar">'+mail.chars.map(x=>'<option value="'+escHtml(x.slot)+'"'+(x.slot === mail.slot ? ' selected' : '')+'>'+escHtml(x.name)+(mail.unread[x.slot] ? ' ('+mail.unread[x.slot]+' unread)' : '')+'</option>').join("")+'</select> ' : '<b>'+escHtml(c.name)+'</b> ');
   top.innerHTML = sel+'<button class="secondary" data-on-click="mailRefresh"'+(mail.loading ? ' disabled' : '')+'>Refresh</button> '+
     (c.send ? '<button data-on-click="mailNew">New mail</button> ' : '<span class="sub" title="Log in again with \'Send mail\' ticked">(sending needs the \'Send mail\' permission)</span> ')+
     '<label class="sub" style="margin-left:8px" title="A pop-up in the app, a soft sound and, if your browser allows it, a system notification. Only while the app is open."><input type="checkbox" id="mailNotify" data-on-change="mailNotifySet"'+(mailNotifyOn() ? ' checked' : '')+'> notify me of new mail</label>'+
@@ -8535,7 +8527,8 @@ function renderMailReader(){
   if(m.err){ box.innerHTML = '<div class="bad" style="padding:10px">'+escHtml(m.err)+'</div>'; return; }
   box.innerHTML = '<div style="padding:10px"><h3 style="margin:0 0 4px">'+escHtml(m.subject || "(no subject)")+'</h3>'+
     '<div class="sub" style="margin:0">From <b>'+escHtml(mailName(m.from, "character"))+'</b> · '+escHtml(fmtDT(m.timestamp))+'</div>'+
-    '<div class="sub" style="margin:0 0 8px">To '+escHtml(mailRecipText(m))+'</div>'+
+    '<div class="sub" style="margin:0">To '+escHtml(mailRecipText(m))+'</div>'+
+    '<div class="sub" style="margin:0 0 8px">In the mailbox of <b>'+escHtml(c.name)+'</b></div>'+
     '<div class="flex" style="gap:6px;flex-wrap:wrap;margin-bottom:8px">'+(c.send ? '<button class="small" data-on-click="mailReply">Reply</button><button class="small secondary" data-on-click="mailReplyAll">Reply all</button><button class="small secondary" data-on-click="mailFwd">Forward</button>' : '')+
     (c.org ? (mail.confirmDel ? '<span class="bad">Delete this mail for good?</span> <button class="small" data-on-click="mailDelYes">Yes, delete</button><button class="small secondary" data-on-click="mailDelNo">No</button>' : '<button class="small secondary" data-on-click="mailDel">Delete</button>') : '')+'</div>'+
     '<pre class="mailbody">'+escHtml(m.text)+'</pre>'+
@@ -8550,11 +8543,12 @@ async function mailOpenOne(id){
   if(mail.msgs[mail.open].loading){
     try{
       const d = await mailApi(c.slot, "GET", "/characters/"+c.id+"/mail/"+encodeURIComponent(id)+"/");
-      mail.msgs[String(id)] = { id:String(id), subject:d.subject, from:d.from, timestamp:d.timestamp, recipients:d.recipients||[], labels:d.labels||[], text:mailBodyText(d.body) };
+      if(mail.slot !== c.slot) return;        // you switched character while this was loading: it belongs to the other mailbox
+      mail.msgs[String(id)] = { slot:c.slot, id:String(id), subject:d.subject, from:d.from, timestamp:d.timestamp, recipients:d.recipients||[], labels:d.labels||[], text:mailBodyText(d.body) };
       await mailResolve([{ from:d.from, recipients:d.recipients }]);
-    }catch(e){ mail.msgs[String(id)] = { err:e.message }; }
+    }catch(e){ if(mail.slot !== c.slot) return; mail.msgs[String(id)] = { err:e.message }; }
   }
-  if(mail.open !== String(id)) return;
+  if(mail.open !== String(id) || mail.slot !== c.slot) return;
   renderMail();
   if(c.org && mailMarkReadOn() && hdr.is_read === false){          // like the game: opening a mail marks it read
     try{ await mailApi(c.slot, "PUT", "/characters/"+c.id+"/mail/"+encodeURIComponent(id)+"/", { read:true }); hdr.is_read = true; mail.unread[c.slot] = Math.max(0, (mail.unread[c.slot]||0)-1); updateMailBadge(); renderMail(); }catch(e){}
@@ -8564,12 +8558,12 @@ async function mailOpenOne(id){
 function mailQuote(m){ return "\n\n--- "+mailName(m.from, "character")+" wrote on "+fmtDT(m.timestamp)+" ---\n"+m.text; }
 function mailStartCompose(init){
   const c = mailChar(); if(!c || !c.send) return;
-  mail.compose = { known:init.known || {}, pending:null, err:"" };
+  mail.compose = { known:init.known || {}, pending:null, err:"", slot:c.slot, from:c.name };
   renderMailCompose(init); renderMail();
 }
 function renderMailCompose(init){
   const box = $("mailComposeBox");
-  box.innerHTML = '<div style="padding:10px"><h3 style="margin:0 0 6px">New mail</h3>'+
+  box.innerHTML = '<div style="padding:10px"><h3 style="margin:0 0 2px">New mail</h3><div class="sub" style="margin:0 0 6px">Sent as <b>'+escHtml((mail.compose && mail.compose.from) || (mailChar()||{}).name || "")+'</b></div>'+
     '<label class="sub" style="display:block;margin:0">To (names separated by ; )</label><input type="text" id="mailTo" style="width:100%" value="'+escHtml(init.to || "")+'" autocomplete="off">'+
     '<label class="sub" style="display:block;margin:6px 0 0">Subject</label><input type="text" id="mailSubj" style="width:100%" maxlength="1000" value="'+escHtml(init.subject || "")+'" autocomplete="off">'+
     '<label class="sub" style="display:block;margin:6px 0 0">Message (plain text)</label><textarea id="mailBodyIn" rows="12" maxlength="10000" style="width:100%">'+escHtml(init.body || "")+'</textarea>'+
@@ -8582,7 +8576,7 @@ function mailSendArea(){
   else { a.innerHTML = '<button data-on-click="mailSendCheck">Send…</button> <button class="secondary" data-on-click="mailCancel">Cancel</button>'+(mail.compose.err ? ' <span class="bad">'+escHtml(mail.compose.err)+'</span>' : ''); }
 }
 async function mailSendCheck(){
-  const c = mailChar(); if(!c || !mail.compose) return;
+  const c = mailChar(); if(!c || !mail.compose || mail.compose.slot !== c.slot) return;
   const names = $("mailTo").value.split(/[;\n]/).map(x=>x.trim()).filter(Boolean), subject = $("mailSubj").value.trim(), body = $("mailBodyIn").value;
   const fail = m=>{ mail.compose.err = m; mailSendArea(); };
   if(!names.length) return fail("Add at least one recipient.");
@@ -8603,7 +8597,7 @@ async function mailSendCheck(){
   mail.compose.pending = { recipients:rec, labels, subject, body }; mailSendArea();
 }
 async function mailSendGo(){
-  const c = mailChar(), p = mail.compose && mail.compose.pending; if(!c || !p || mail.sending) return;
+  const c = mailChar(), p = mail.compose && mail.compose.pending; if(!c || !p || mail.sending || mail.compose.slot !== c.slot) return;     // always from the mailbox the mail was written in
   mail.sending = true; mailSendArea();
   try{
     await mailApi(c.slot, "POST", "/characters/"+c.id+"/mail/", { approved_cost:0, body:p.body, recipients:p.recipients, subject:p.subject });
@@ -8616,7 +8610,7 @@ async function mailDelete(){
   catch(e){ mail.confirmDel = false; mail.err = "Delete failed: "+e.message; renderMail(); }
 }
 function mailReplyInit(all){
-  const m = mail.msgs[mail.open], c = mailChar(); if(!m || !c) return null;
+  const m = mail.msgs[mail.open], c = mailChar(); if(!m || !c || m.slot !== c.slot) return null;
   const known = {}, names = [], add = (id,type)=>{ if(String(id) === String(c.id) && type === "character") return; const n = mailName(id, type); if(n.charAt(0) === "#") return; if(known[n.toLowerCase()]) return; known[n.toLowerCase()] = { id:Number(id), type }; names.push(n); };
   add(m.from, "character"); if(all) (m.recipients||[]).forEach(r=>add(r.recipient_id, r.recipient_type));
   return { to:names.join("; "), subject: /^re:/i.test(m.subject||"") ? m.subject : "Re: "+(m.subject||""), body:mailQuote(m), known };
@@ -8653,10 +8647,10 @@ const MAIL_UI = {
   mailMore: ()=>mailLoad(true),
   mailFolder: e=>{ const b = e && e.target && e.target.closest && e.target.closest("[data-id]"); if(!b) return; mail.label = Number(b.getAttribute("data-id")); mail.open = null; mail.compose = null; mail.list = []; mailLoad(false); },
   mailOpen: e=>{ const b = e && e.target && e.target.closest && e.target.closest("[data-id]"); if(b) mailOpenOne(b.getAttribute("data-id")); },
-  mailChar: e=>{ if(!e || !e.target || !e.target.value) return; mail.slot = e.target.value; mail.label = 1; mail.list = []; mail.open = null; mail.compose = null; mail.msgs = {}; mail.labels = []; mailLoad(false); },
+  mailChar: e=>{ if(!e || !e.target || !e.target.value || !mail.chars.some(c=>c.slot === e.target.value)) return; mailSwitch(e.target.value); mailLoad(false); },
   mailNotifySet: e=>{ if(!e || !e.target) return; set("mailNotify", e.target.checked ? "1" : "0"); if(e.target.checked){ try{ if(window.Notification && Notification.permission === "default") Notification.requestPermission(); }catch(x){} } },
   mailToastClose: e=>{ if(e && e.stopPropagation) e.stopPropagation(); $("mailToast").style.display = "none"; },
-  mailToastOpen: e=>{ if(e && e.target && e.target.closest && e.target.closest("button")) return; $("mailToast").style.display = "none"; showPage("mail"); },
+  mailToastOpen: e=>{ if(e && e.target && e.target.closest && e.target.closest("button")) return; const t = $("mailToast"), slot = t.getAttribute("data-slot"); t.style.display = "none"; if(slot && slot !== mail.slot && mail.chars.some(c=>c.slot === slot)) mailSwitch(slot); showPage("mail"); },
   mailSet: e=>{ if(e && e.target) set("mailMarkRead", e.target.checked ? "1" : "0"); },
   mailNew: ()=>mailStartCompose({}),
   mailReply: ()=>{ const i = mailReplyInit(false); if(i) mailStartCompose(i); },
@@ -8669,25 +8663,26 @@ const MAIL_UI = {
 Object.keys(MAIL_UI).forEach(k=>{ UI_HANDLERS[k] = MAIL_UI[k]; });
 // Demo mode: made-up mail (nothing is sent anywhere)
 const DEMO_MAIL = [
-  { mail_id:5003, from:90000201, is_read:false, subject:"Fuel for the Raitaru", timestamp:new Date(Date.now()-36e5*3).toISOString(), recipients:[{recipient_id:90000001,recipient_type:"character"}], body:"Hi,<br>The Raitaru is getting low on fuel. Can you bring 2,000 fuel blocks this weekend?<br><br>Thanks!", labels:[1] },
-  { mail_id:5002, from:90000202, is_read:false, subject:"Corp meeting on Saturday", timestamp:new Date(Date.now()-36e5*30).toISOString(), recipients:[{recipient_id:98000001,recipient_type:"corporation"}], body:"Reminder: corp meeting Saturday 20:00 EVE time.<br><font size=\"12\" color=\"#ffffffff\">Agenda: manufacturing slots, the new refinery.</font>", labels:[4] },
-  { mail_id:5001, from:90000203, is_read:true, subject:"Blueprint copies", timestamp:new Date(Date.now()-36e5*80).toISOString(), recipients:[{recipient_id:90000001,recipient_type:"character"}], body:"The copies are ready in the Example Forge. Check your hangar.", labels:[1] }
+  { owner:[90000002], mail_id:5004, from:90000204, is_read:false, subject:"Hauling contract", timestamp:new Date(Date.now()-36e5*5).toISOString(), recipients:[{recipient_id:90000002,recipient_type:"character"}], body:"Hi Pilot Two,<br>The hauling contract for the minerals is up. Can you take it?", labels:[1] },
+  { owner:[90000001], mail_id:5003, from:90000201, is_read:false, subject:"Fuel for the Raitaru", timestamp:new Date(Date.now()-36e5*3).toISOString(), recipients:[{recipient_id:90000001,recipient_type:"character"}], body:"Hi,<br>The Raitaru is getting low on fuel. Can you bring 2,000 fuel blocks this weekend?<br><br>Thanks!", labels:[1] },
+  { owner:[90000001], mail_id:5002, from:90000202, is_read:false, subject:"Corp meeting on Saturday", timestamp:new Date(Date.now()-36e5*30).toISOString(), recipients:[{recipient_id:98000001,recipient_type:"corporation"}], body:"Reminder: corp meeting Saturday 20:00 EVE time.<br><font size=\"12\" color=\"#ffffffff\">Agenda: manufacturing slots, the new refinery.</font>", labels:[4] },
+  { owner:[90000001], mail_id:5001, from:90000203, is_read:true, subject:"Blueprint copies", timestamp:new Date(Date.now()-36e5*80).toISOString(), recipients:[{recipient_id:90000001,recipient_type:"character"}], body:"The copies are ready in the Example Forge. Check your hangar.", labels:[1] }
 ];
-const DEMO_MAIL_NAMES = { 90000001:"Demo Pilot One", 90000002:"Demo Pilot Two", 90000201:"Example Foreman", 90000202:"Example CEO", 90000203:"Example Researcher", 98000001:"Example Industrial Corp" };
+const DEMO_MAIL_NAMES = { 90000001:"Demo Pilot One", 90000002:"Demo Pilot Two", 90000201:"Example Foreman", 90000202:"Example CEO", 90000203:"Example Researcher", 90000204:"Example Hauler", 98000001:"Example Industrial Corp" };
 function demoMailApi(method, path, body){
   return new Promise(res=>setTimeout(()=>{
-    const lab = (path.match(/[?&]labels=(\d+)/)||[])[1], one = path.match(/\/mail\/(\d+)\/$/);
-    if(/\/mail\/labels\/$/.test(path)) return res({ total_unread_count:DEMO_MAIL.filter(m=>!m.is_read).length, labels:[{label_id:1,name:"Inbox",unread_count:1},{label_id:2,name:"Sent",unread_count:0},{label_id:4,name:"Corp",unread_count:1},{label_id:8,name:"Alliance",unread_count:0}] });
+    const lab = (path.match(/[?&]labels=(\d+)/)||[])[1], one = path.match(/\/mail\/(\d+)\/$/), cid = Number((path.match(/\/characters\/(\d+)\//)||[])[1]), mine = m=>(m.owner||[]).includes(cid);
+    if(/\/mail\/labels\/$/.test(path)){ const un = l=>DEMO_MAIL.filter(m=>mine(m) && !m.is_read && (m.labels||[]).includes(l)).length; return res({ total_unread_count:DEMO_MAIL.filter(m=>mine(m) && !m.is_read).length, labels:[{label_id:1,name:"Inbox",unread_count:un(1)},{label_id:2,name:"Sent",unread_count:0},{label_id:4,name:"Corp",unread_count:un(4)},{label_id:8,name:"Alliance",unread_count:0}] }); }
     if(/\/mail\/lists\/$/.test(path)) return res([]);
-    if(one && method === "GET") return res(DEMO_MAIL.find(m=>String(m.mail_id) === one[1]) || {});
+    if(one && method === "GET") return res(DEMO_MAIL.find(m=>mine(m) && String(m.mail_id) === one[1]) || {});
     if(one && method === "PUT"){ const m = DEMO_MAIL.find(x=>String(x.mail_id) === one[1]); if(m) m.is_read = true; return res(null); }
     if(one && method === "DELETE"){ const i = DEMO_MAIL.findIndex(x=>String(x.mail_id) === one[1]); if(i >= 0) DEMO_MAIL.splice(i,1); return res(null); }
     if(method === "POST") return res(12345);
-    return res(DEMO_MAIL.filter(m=>(m.labels||[]).includes(Number(lab))).map(m=>({ mail_id:m.mail_id, from:m.from, is_read:m.is_read, subject:m.subject, timestamp:m.timestamp, recipients:m.recipients, labels:m.labels })));
+    return res(DEMO_MAIL.filter(m=>mine(m) && (m.labels||[]).includes(Number(lab))).map(m=>({ mail_id:m.mail_id, from:m.from, is_read:m.is_read, subject:m.subject, timestamp:m.timestamp, recipients:m.recipients, labels:m.labels })));
   }, 120));
 }
 setInterval(mailPoll, 60000);
-setTimeout(()=>{ try{ if(demoMode){ Object.keys(DEMO_MAIL_NAMES).forEach(k=>{ mail.names[k] = DEMO_MAIL_NAMES[k]; }); mailScan().then(()=>mailPoll()); mail.unread = { d1:2 }; updateMailBadge(); } else if(get("mailAccess") !== "0" && anyLoggedIn()) mailScan().then(mailPoll); }catch(e){} }, 3500);
+setTimeout(()=>{ try{ if(demoMode){ Object.keys(DEMO_MAIL_NAMES).forEach(k=>{ mail.names[k] = DEMO_MAIL_NAMES[k]; }); mailScan().then(()=>mailPoll()); mail.unread = { d1:2, d2:1 }; updateMailBadge(); } else if(get("mailAccess") !== "0" && anyLoggedIn()) mailScan().then(mailPoll); }catch(e){} }, 3500);
 
 // Demo mode: example corp structures (made-up names; fuel dates are counted from today)
 if(demoMode){
