@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- Security policy: only the app's own script runs (no inline handlers), no outside styles, fonts or frames, and connections and images only to the services the app uses. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xvpkpwJ7v6PClNF4O1+1KHpd5VTYuj7yu5sEKJA/aMQ='; style-src 'unsafe-inline'; img-src data: blob: https://images.evetech.net https://web.ccpgamescdn.com; connect-src https://esi.evetech.net https://login.eveonline.com https://ref-data.everef.net https://market.fuzzwork.co.uk https://raw.githubusercontent.com; font-src data:; media-src 'none'; object-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-CS/CtxZ4EDvmmOiKl1tjWe143OH306dXo/LYMoxzr1w='; style-src 'unsafe-inline'; img-src data: blob: https://images.evetech.net https://web.ccpgamescdn.com; connect-src https://esi.evetech.net https://login.eveonline.com https://ref-data.everef.net https://market.fuzzwork.co.uk https://raw.githubusercontent.com; font-src data:; media-src 'none'; object-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
 <!-- Contact for CCP (optional): put an email address or Discord name in content="" below. Safe to edit by hand. -->
 <meta name="contact-for-ccp" content="">
 <title>EVE Matrix</title>
@@ -1240,6 +1240,7 @@ const UI_HANDLERS = {
   ciRemove: function(event){ costIdxRemove(Number(this.dataset.id)); return false },
   h113: function(event){ RP.hidden=true;rpRender() },
   h114: function(event){ this.style.visibility='hidden' },
+  itemIconFallback: function(event){ const k = Number(this.dataset.k||0), kinds = ["icon","bp","bpc"]; if(k >= 2){ this.style.visibility='hidden'; return; } this.dataset.k = k+1; this.src = "https://images.evetech.net/types/" + Number(this.dataset.t) + "/" + kinds[k+1] + "?size=32" },
   h115: function(event){ document.querySelectorAll('#changelogList details').forEach(d=>d.open=true) },
   h116: function(event){ document.querySelectorAll('#changelogList details').forEach(d=>d.open=false) },
   h117: function(event){ set('gsHidden','1');renderGettingStarted() },
@@ -3008,7 +3009,7 @@ function buildMaterialDetail(r){
     const baseline = regionPrice(matRef, m.id);
     const owned = producedByOwnedBlueprint(m.id);
     const row = document.createElement("tr");
-    row.innerHTML = `<td><div>${matLink(m.id)}</div>${owned?'<div class="pill" style="margin-left:0;display:inline-block;margin-top:3px">you manufacture this</div>':''}</td><td>${fmtQty(m.qty)}</td>`+
+    row.innerHTML = `<td><div>${matItem(m.id)}</div>${owned?'<div class="pill" style="margin-left:0;display:inline-block;margin-top:3px">you manufacture this</div>':''}</td><td>${fmtQty(m.qty)}</td>`+
       `<td>${priceCellHtml(baseline)}</td>`+
       compareNames.map(n=>diffCell(regionPrice(n, m.id), baseline)).join("")+
       `<td>${owned?'<button class="small">Add job to list and materials to basket</button>':''}</td>`;
@@ -3412,7 +3413,7 @@ async function renderBasket(){
   shoppingExtras.forEach(e=>{
     const row = document.createElement("div");
     row.className = "jobrow";
-    row.innerHTML = `<div>${matLink(e.typeId)} <span class="pill">shopping list</span> — ${fmtQty(e.qty)} to buy</div><button class="small danger">×</button>`;
+    row.innerHTML = `<div>${matItem(e.typeId)} <span class="pill">shopping list</span> — ${fmtQty(e.qty)} to buy</div><button class="small danger">×</button>`;
     row.querySelector("button").addEventListener("click", ()=>removeExtra(e.id));
     jobsWrap.appendChild(row);
   });
@@ -3500,7 +3501,7 @@ async function renderBasket(){
             where += '<br><span class="sub">split over regions: '+fmtMoney(split.cost)+' ISK (saves '+fmtMoney(plan.cost - split.cost)+')</span>';
         }
       }
-      row.innerHTML = `<td>${matLink(id)}${igButton(id)}</td><td>${fmtQty(qty)}</td><td>${fmtMoney(cost)}</td><td>${where}</td>`;
+      row.innerHTML = `<td>${matItem(id)}${igButton(id)}</td><td>${fmtQty(qty)}</td><td>${fmtMoney(cost)}</td><td>${where}</td>`;
       tbody.appendChild(row);
       continue;
     }
@@ -3526,7 +3527,7 @@ async function renderBasket(){
         }).join("<br>")
       : "—";
     const row = document.createElement("tr");
-    row.innerHTML = `<td>${matLink(id)}${igButton(id)}</td><td>${fmtQty(shortInSystem)}</td><td>${elsewhereTxt}</td><td>${fmtMoney(cost)}</td>`;
+    row.innerHTML = `<td>${matItem(id)}${igButton(id)}</td><td>${fmtQty(shortInSystem)}</td><td>${elsewhereTxt}</td><td>${fmtMoney(cost)}</td>`;
     tbody.appendChild(row);
     row.querySelectorAll("button[data-sysid]").forEach(btn=>{
       btn.addEventListener("click", ()=>addWaypoint(Number(btn.getAttribute("data-sysid"))));
@@ -3958,10 +3959,14 @@ function renderBasketPop(){
   const left = ids.filter(id=>!bought[id]).length;
   el.style.display = "block";
   el.innerHTML = `<div class="ph"><span>Basket materials (${left} left)</span><span><button class="small secondary" data-copy="1" title="Copy the list">Copy</button> ${open?"▾":"▴"}</span></div>`+
-    (open ? '<div class="pb">'+ids.map(id=>`<div class="pr${bought[id]?" done":""}"><input type="checkbox" data-bought="${id}"${bought[id]?" checked":""} title="Mark as bought">${matLink(id)}<span class="q">${fmtQty(net[id])}</span></div>`).join("")+'</div>' : "");
+    (open ? '<div class="pb">'+ids.map(id=>`<div class="pr${bought[id]?" done":""}"><input type="checkbox" data-bought="${id}"${bought[id]?" checked":""} title="Mark as bought">${matItem(id)}<span class="q">${fmtQty(net[id])}</span></div>`).join("")+'</div>' : "");
   el.querySelector("button[data-copy]").onclick = ev=>{ ev.stopPropagation(); copyBasketList(); };
   el.querySelector(".ph").onclick = ()=>{ set("basketPopOpen", open?"0":"1"); renderBasketPop(); };
   el.querySelectorAll("input[data-bought]").forEach(c=>c.onchange = ()=>{ const b = loadBought(); if(c.checked) b[c.dataset.bought] = 1; else delete b[c.dataset.bought]; set("basket_bought", JSON.stringify(b)); renderBasketPop(); });
+}
+// An item name with its icon in front (plain icon first; blueprints only have a blueprint image, so the fallback tries that).
+function matItem(id, label){
+  return `<span style="display:inline-flex;align-items:center"><img class="bpicon" style="width:22px;height:22px;margin-right:6px" src="https://images.evetech.net/types/${Number(id)}/icon?size=32" alt="" loading="lazy" data-on-error="itemIconFallback" data-t="${Number(id)}">${matLink(id, label)}</span>`;
 }
 function matLink(id, label){
   const n = label || itemNames[id] || ("type "+id);
@@ -4479,6 +4484,7 @@ const CHANGELOG = [
   { version:"2.63.0", date:"2026-12-25", title:"Blueprints you can build now", changes:[
     "New: Blueprints page: tickbox 'Only blueprints I can build now' hides every blueprint whose materials (one run, with your ME and facility) are not in your stock. The Inventory page and its character selection decide what counts as stock",
     "New: Blueprints page: tickbox 'Copies: only if materials cover all their runs' hides a blueprint copy (for example a T2 copy from invention) unless your stock covers the materials for all the runs left on it. Originals are not affected. When you own several copies of one blueprint, the app shows the one with the best ME, so that is the copy it checks",
+    "New: item icons in the Dashboard stock warnings, the Basket (jobs, shopping list and material lists) and the blueprint material breakdown. Icons that EVE has no plain image for (blueprints) fall back to the blueprint image",
     "Fixed: Blueprints page: the blueprint icons were not shown (EVE's image server has no plain icon for blueprints). The page now asks for the blueprint image (original) or blueprint copy image, like the history pages do",
     "Improved: both tickboxes are remembered, are part of the backup, and show 'Showing X of Y blueprints'",
   ]},
@@ -5590,7 +5596,7 @@ function saveColReset(){
   st("colResetStatus","Column sizes reset to automatic fit.");
 }
 function itemCell(typeId, name, iconKind){
-  return `<span style="display:inline-flex;align-items:center"><img class="bpicon" style="width:22px;height:22px;margin-right:6px" src="https://images.evetech.net/types/${typeId}/${iconKind||"icon"}?size=32" alt="" loading="lazy" data-on-error="h114">${matLink(typeId,name)}</span>`;
+  return `<span style="display:inline-flex;align-items:center"><img class="bpicon" style="width:22px;height:22px;margin-right:6px" src="https://images.evetech.net/types/${typeId}/${iconKind||"icon"}?size=32" alt="" loading="lazy" data-on-error="itemIconFallback" data-t="${Number(typeId)}">${matLink(typeId,name)}</span>`;
 }
 
 // ================= FIFO: which bought / built units have been sold =================
@@ -6800,7 +6806,7 @@ function renderStockPanels(){
   const html = !list.length ? "" :
     '<div class="flex" style="justify-content:space-between;align-items:center"><div><strong>Stock warnings</strong> <span class="sub">at your pace of the last 30 days, these run out within '+cfg.days+' days</span></div><button class="secondary" data-on-click="h118">Hide</button></div>'+
     '<table><thead><tr><th>Material</th><th>In stock</th><th>Use per day</th><th>Lasts</th><th>Used for</th><th>Add</th></tr></thead><tbody>'+
-    list.map(x=>`<tr><td>${matLink(x.id)}</td><td>${fmtQty(x.have)}</td><td>${fmtQty(Math.round(x.perDay))}</td><td class="${x.days<2?"bad":""}">${x.days<1 ? "under a day" : x.days.toFixed(1)+" days"}</td><td class="sub">${x.bps.slice(0,3).join(", ")}${x.bps.length>3?" +"+(x.bps.length-3):""}</td><td style="white-space:nowrap">${stockAddCell(x, cfg.days)}</td></tr>`).join("")+'</tbody></table><div class="status" id="stockAddMsg"></div>';
+    list.map(x=>`<tr><td>${matItem(x.id)}</td><td>${fmtQty(x.have)}</td><td>${fmtQty(Math.round(x.perDay))}</td><td class="${x.days<2?"bad":""}">${x.days<1 ? "under a day" : x.days.toFixed(1)+" days"}</td><td class="sub">${x.bps.slice(0,3).join(", ")}${x.bps.length>3?" +"+(x.bps.length-3):""}</td><td style="white-space:nowrap">${stockAddCell(x, cfg.days)}</td></tr>`).join("")+'</tbody></table><div class="status" id="stockAddMsg"></div>';
   ["stockPanel","stockPanelInv"].forEach(id=>{
     const el = $(id); if(!el) return;
     el.style.display = (html && !hidden) ? "block" : "none"; el.style.borderLeft = "3px solid var(--bad)";
