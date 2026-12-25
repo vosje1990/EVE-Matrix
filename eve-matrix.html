@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- Security policy: only the app's own script runs (no inline handlers), no outside styles, fonts or frames, and connections and images only to the services the app uses. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NvSY3qaxsLRpuNmVmedifKJNP9HmouF40ucCJtQ52Bc='; style-src 'unsafe-inline'; img-src data: blob: https://images.evetech.net https://web.ccpgamescdn.com; connect-src https://esi.evetech.net https://login.eveonline.com https://ref-data.everef.net https://market.fuzzwork.co.uk https://raw.githubusercontent.com; font-src data:; media-src 'none'; object-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-xvpkpwJ7v6PClNF4O1+1KHpd5VTYuj7yu5sEKJA/aMQ='; style-src 'unsafe-inline'; img-src data: blob: https://images.evetech.net https://web.ccpgamescdn.com; connect-src https://esi.evetech.net https://login.eveonline.com https://ref-data.everef.net https://market.fuzzwork.co.uk https://raw.githubusercontent.com; font-src data:; media-src 'none'; object-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
 <!-- Contact for CCP (optional): put an email address or Discord name in content="" below. Safe to edit by hand. -->
 <meta name="contact-for-ccp" content="">
 <title>EVE Matrix</title>
@@ -2910,7 +2910,7 @@ function renderRows(){
     tr.onclick = ()=>toggleDetail(idx);
     const pphTxt = r.profitPerHour===null ? "—" : fmtMoney(r.profitPerHour);
     const pphCls = r.profitPerHour===null ? "" : (r.profitPerHour>=0 ? "good" : "bad");
-    tr.innerHTML = `<td><img class="bpicon" src="https://images.evetech.net/types/${r.typeId}/icon?size=32" alt="" loading="lazy" data-on-error="h114"></td>`+
+    tr.innerHTML = `<td><img class="bpicon" src="https://images.evetech.net/types/${r.typeId}/${isBpcOnly(r.typeId) ? "bpc" : "bp"}?size=32" alt="" loading="lazy" data-on-error="bpIconFallback" data-bp="${r.typeId}"></td>`+
       `<td>▸ ${escHtml(r.name)}</td><td>${fmtMoney(r.matCost)}</td>`+
       `<td title="${escAttr(costsTitle(r))}">${fmtMoney(r.costsFees||0)}</td>`+
       `<td>${fmtMoney(r.revenue)}</td>`+
@@ -4479,6 +4479,7 @@ const CHANGELOG = [
   { version:"2.63.0", date:"2026-12-25", title:"Blueprints you can build now", changes:[
     "New: Blueprints page: tickbox 'Only blueprints I can build now' hides every blueprint whose materials (one run, with your ME and facility) are not in your stock. The Inventory page and its character selection decide what counts as stock",
     "New: Blueprints page: tickbox 'Copies: only if materials cover all their runs' hides a blueprint copy (for example a T2 copy from invention) unless your stock covers the materials for all the runs left on it. Originals are not affected. When you own several copies of one blueprint, the app shows the one with the best ME, so that is the copy it checks",
+    "Fixed: Blueprints page: the blueprint icons were not shown (EVE's image server has no plain icon for blueprints). The page now asks for the blueprint image (original) or blueprint copy image, like the history pages do",
     "Improved: both tickboxes are remembered, are part of the backup, and show 'Showing X of Y blueprints'",
   ]},
   { version:"2.62.0", date:"2026-12-24", title:"EVE Mail", changes:[
