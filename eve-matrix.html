@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- Security policy: only the app's own script runs (no inline handlers), no outside styles, fonts or frames, and connections and images only to the services the app uses. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-AHZAU7Gt7lUcTSr7ziXgnIT8N5rFQ3HBX+PUfYz0cnM='; style-src 'unsafe-inline'; img-src data: blob: https://images.evetech.net https://web.ccpgamescdn.com; connect-src https://esi.evetech.net https://login.eveonline.com https://ref-data.everef.net https://market.fuzzwork.co.uk https://raw.githubusercontent.com; font-src data:; media-src 'none'; object-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Zm3tvkxNRKn9LsvEs78FNCAx6Vw49Ib+qtqbshEpqvk='; style-src 'unsafe-inline'; img-src data: blob: https://images.evetech.net https://web.ccpgamescdn.com; connect-src https://esi.evetech.net https://login.eveonline.com https://ref-data.everef.net https://market.fuzzwork.co.uk https://raw.githubusercontent.com; font-src data:; media-src 'none'; object-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
 <!-- Contact for CCP (optional): put an email address or Discord name in content="" below. Safe to edit by hand. -->
 <meta name="contact-for-ccp" content="">
 <title>EVE Matrix</title>
@@ -4483,7 +4483,7 @@ function renderHistoryChart(hist, label){
 // Claude maintains this list: add a new entry at the TOP of CHANGELOG for every app change.
 const CHANGELOG = [
   { version:"2.63.0", date:"2026-12-25", title:"Blueprints you can build now", changes:[
-    "New: Market Orders: a 'Price check' button on every sell order. It compares your price with the competing orders where you want to sell (this station, system or the whole region), shows the market's turnover and your own recent sales there, can use a trade hub as a price ceiling, and suggests three prices: sell fast, balanced and maximum profit, each with an estimated time to sell. It works for busy trade hubs and for thin markets such as mission hubs. It knows what the item costs you (your last production jobs, otherwise a blueprint estimate, otherwise your purchases, or a cost you type in), counts your sales tax and broker fee, shows the profit per item at each price and never suggests a price under your minimum profit (default 10% of cost). It only suggests; changing the order is done in the game",
+    "New: Market Orders: a 'Price check' button on every sell order. It compares your price with the competing orders nearby (the whole region, but an order further away counts as a bit more expensive for every jump, because buyers are lazy; you set how much), or only this station or system. It shows the market's turnover and your own recent sales there, can use a trade hub as a price ceiling, and suggests three prices: sell fast, balanced and maximum profit, each with an estimated time to sell. The maximum price is limited to what should still sell within the number of days you choose, so a slow item is not priced out of the market. It works for busy trade hubs and for thin markets such as mission hubs. It knows what the item costs you (your last production jobs, otherwise a blueprint estimate, otherwise your purchases, or a cost you type in), counts your sales tax and broker fee, shows the profit per item at each price and never suggests a price under your minimum profit (default 10% of cost). It only suggests; changing the order is done in the game",
     "New: Blueprints page: tickbox 'Only blueprints I can build now' hides every blueprint whose materials (one run, with your ME and facility) are not in your stock. The Inventory page and its character selection decide what counts as stock",
     "New: Blueprints page: tickbox 'Copies: only if materials cover all their runs' hides a blueprint copy (for example a T2 copy from invention) unless your stock covers the materials for all the runs left on it. Originals are not affected. When you own several copies of one blueprint, the app shows the one with the best ME, so that is the copy it checks",
     "New: item icons in the Dashboard stock warnings, the Basket (jobs, shopping list and material lists) and the blueprint material breakdown. Icons that EVE has no plain image for (blueprints) fall back to the blueprint image",
@@ -5077,7 +5077,7 @@ const FAQ_GROUPS = [
 ],
 [
 "What does the 'Price check' button on a sell order do?",
-"It compares the order with the competing sell orders where you want to sell (this station, system or the whole region), shows the market's turnover and your own recent sales there, and suggests three prices: sell fast, balanced and maximum profit, with an estimated time to sell. In a thin market (a mission hub, say) your own sales count for more than the order book, and an optional reference hub works as a price ceiling. It also knows your cost per item (from your last production jobs, else a blueprint estimate, else what you paid, or a cost you type in), counts your sales tax and broker fee, shows the profit at each price and never suggests a price under your minimum profit. It only suggests: the app cannot change orders in the game. The suggested prices are estimates from a snapshot of the market.",
+"It compares the order with the competing sell orders in the region. An order that is further away counts as a bit more expensive for every jump (2% by default, you can change it), because buyers prefer to stay close. You can also compare only this station or system. It shows the market's turnover and your own recent sales there, and suggests three prices: sell fast, balanced and maximum profit, with an estimated time to sell. In a thin market (a mission hub, say) your own sales count for more than the order book, and an optional reference hub works as a price ceiling. It also knows your cost per item (from your last production jobs, else a blueprint estimate, else what you paid, or a cost you type in), counts your sales tax and broker fee, shows the profit at each price and never suggests a price under your minimum profit. The highest price is capped at what should still sell within the days you choose. It only suggests: the app cannot change orders in the game. The suggested prices are estimates from a snapshot of the market.",
 ],
 [
 "Can I read and send EVE mail in the app?",
@@ -7602,7 +7602,7 @@ function renderOrdersTables(){
     {label:"Region", w:1, render:o=>names[o.region_id]||"—"},
     {label:"Expires", w:.8, render:o=>Math.max(0,Math.ceil(o.duration-(Date.now()-new Date(o.issued).getTime())/86400000))+"d"},
     {label:"Owner", w:1, render:o=>srcLabel(o._src)},
-    {label:"Status", w:1.8, render:o=>orderStatusHtml(o)+(o.is_buy_order ? "" : ' <button class="small secondary" data-on-click="priceCheck" data-id="'+escHtml(o.order_id)+'" title="Compare with the market and get suggested prices">Price check</button>')}
+    {label:"Status", w:1.8, render:o=>orderStatusHtml(o)+(o.is_buy_order ? "" : '<div style="margin-top:5px"><button class="small secondary" data-on-click="priceCheck" data-id="'+escHtml(o.order_id)+'" title="Compare with the market and get suggested prices">Price check</button></div>')}
   ];
   const opts = { action:"Remove", ovrKey:"orders", idOf:o=>o.order_id };
   dataTable("orders_sell","sellOrdersWrap",cols,orders.filter(o=>!o.is_buy_order).sort((a,b)=>a.price-b.price),opts);
@@ -7620,23 +7620,23 @@ let pcState = null;
 function pcNum(k, d){ const v = Number(get(k)); return isFinite(v) && get(k) !== null && get(k) !== "" ? v : d; }
 function pcRound(p){ return Math.round(p*100)/100; }
 // Pure calculation (no network, no page): easy to test.
-//  inp = { order:{price, volume_remain}, rivals:[{price, volume_remain}], hist:[{average, volume, ...}] (oldest first), own:{n, qty, avg, min, max, spanDays}|null,
-//          hubBest:number|null, step, haulPct, scope, cost:number|null (per item), fee:fraction (sales tax + broker fee), margin:percent of cost }
+//  inp = { order:{price, volume_remain}, rivals:[{price (what a buyer effectively pays, distance included), raw, jumps, volume_remain}], hist:[{average, volume, ...}] (oldest first), own:{n, qty, avg, min, max, spanDays}|null,
+//          hubBest:number|null, step, haulPct, maxDays, scope, cost:number|null (per item), fee:fraction (sales tax + broker fee), margin:percent of cost }
 function pcAnalyze(inp){
   const step = Math.max(0.01, Number(inp.step) || 0.01), rivals = (inp.rivals || []).slice().sort((a,b)=>a.price-b.price), h = (inp.hist || []).slice(-30), own = inp.own || null;
   const hvol = h.reduce((a,x)=>a+(x.volume||0), 0), hv = h.length ? hvol/h.length : 0, hAvg = hvol ? h.reduce((a,x)=>a+(x.average||0)*(x.volume||0), 0)/hvol : 0;
   const avgs = h.map(x=>x.average||0).filter(Boolean).sort((a,b)=>a-b), p75 = avgs.length ? avgs[Math.min(avgs.length-1, Math.floor(avgs.length*0.75))] : 0;
   const busy = rivals.length >= 5, warnings = [];
   let perDay = 0, basis = "";
-  if(!busy && own && own.n >= 3 && own.spanDays > 0){ perDay = own.qty/own.spanDays; basis = "your own sales here ("+own.n+" sales in "+Math.round(own.spanDays)+" days)"; }
-  else if(hv){ perDay = hv; basis = "regional volume over the last "+h.length+" days"+(inp.scope === "region" && busy ? "" : " (the whole region, so an upper limit for this place)"); }
+  if(own && own.n >= 3 && own.spanDays > 0){ perDay = own.qty/own.spanDays; basis = "your own sales here ("+own.n+" sales in "+Math.round(own.spanDays)+" days)"; }
+  else if(hv){ perDay = hv; basis = "regional volume over the last "+h.length+" days"+((inp.scope === "region" || inp.scope === "near") && busy ? "" : " (the whole region, so an upper limit for this place)"); }
   const ref = (own && own.avg) || hAvg || 0;
   const ahead = p=>rivals.filter(r=>r.price < p).reduce((a,r)=>a+(r.volume_remain||0), 0);
   const days = p=>perDay > 0 ? (ahead(p) + (inp.order.volume_remain||0))/perDay : null;
   let fast, balanced, max, floor = null, breakeven = null;
   const fee = Math.min(0.9, Math.max(0, Number(inp.fee) || 0)), cost = Number(inp.cost) > 0 ? Number(inp.cost) : null, mg = Math.max(0, Number(inp.margin) || 0);
   if(cost){ breakeven = Math.ceil(cost/(1-fee)*100)/100; floor = Math.ceil(cost*(1+mg/100)/(1-fee)*100)/100; }
-  if(rivals.length){ fast = { price:pcRound(Math.max(0.01, rivals[0].price - step)), note:"just under the lowest competing order ("+rivals[0].price+")" }; }
+  if(rivals.length){ const r0 = rivals[0]; fast = { price:pcRound(Math.max(0.01, r0.price - step)), note: r0.jumps > 0 && r0.raw !== undefined ? "just under the cheapest competing offer once the trouble of travelling is counted ("+pcRound(r0.price)+" for the order of "+r0.raw+", "+pcJumpTxt(r0.jumps)+" away)" : "just under the lowest competing order ("+r0.price+")" }; }
   else if(ref){ fast = { price:pcRound(ref), note:"nobody else sells this here, so: "+((own && own.avg) ? "your average recent sale price" : "the 30-day regional average") }; warnings.push("Nobody else is selling this at the chosen place, so there is no order book to go by."); }
   else { fast = null; warnings.push("No competing orders, no market history and no sales of yours: there is nothing to base a price on."); }
   if(fast){
@@ -7650,7 +7650,14 @@ function pcAnalyze(inp){
     let top = Math.max(p75, ref, balanced.price), cap = null;
     if(inp.hubBest){ cap = inp.hubBest*(1+(Number(inp.haulPct)||0)/100); if(top > cap) top = cap; }
     top = Math.max(top, balanced.price);
-    max = { price:pcRound(top), note:(inp.hubBest ? "the top of the recent price range, capped at the hub price plus "+(Number(inp.haulPct)||0)+"% for hauling" : "the top of the recent price range (75th percentile of daily averages)") };
+    // Low turnover: a high price is no use if it takes forever. Cap the top price at what should still sell within the days you gave.
+    const maxDays = Number(inp.maxDays) > 0 ? Number(inp.maxDays) : 0; let timeLimit = null, limited = false;
+    if(maxDays && perDay > 0 && rivals.length){
+      const allow = maxDays*perDay - (inp.order.volume_remain||0); let cum = 0;
+      if(allow < 0) timeLimit = fast.price; else for(const r of rivals){ cum += r.volume_remain||0; if(cum > allow){ timeLimit = Math.max(fast.price, r.price - step); break; } }
+    }
+    if(timeLimit !== null && top > timeLimit){ top = Math.max(timeLimit, balanced.price); limited = true; }
+    max = { price:pcRound(top), note:(limited ? "the highest price that should still sell within "+maxDays+" days at this turnover" : inp.hubBest ? "the top of the recent price range, capped at the hub price plus "+(Number(inp.haulPct)||0)+"% for hauling" : "the top of the recent price range (75th percentile of daily averages)") };
     // Cost: never suggest a price that earns less than the minimum profit (sales tax and broker fee included).
     if(cost){
       [fast, balanced, max].forEach(x=>{ if(x.price < floor){ x.marketPrice = x.price; x.price = floor; x.raised = true; x.note += "; raised to your minimum price"; } });
@@ -7660,6 +7667,7 @@ function pcAnalyze(inp){
       [fast, balanced, max].forEach(x=>{ x.profit = pcRound(x.price*(1-fee)-cost); x.profitPct = x.profit/cost*100; x.total = x.profit*(inp.order.volume_remain||0); });
     }
     [fast, balanced, max].forEach(x=>{ x.days = days(x.price); });
+    if(maxDays && fast.days !== null && fast.days > maxDays) warnings.push("At this turnover your "+(inp.order.volume_remain||0)+" items need about "+pcFmtDays(fast.days)+" even at the best price.");
     if(hAvg && rivals.length && rivals[0].price < hAvg*0.7) warnings.push("The lowest price is more than 30% under the 30-day average. It may be a mistake or someone dumping: check before you match it.");
     if(own && own.min && fast.price < own.min*0.8) warnings.push("The fast price is well under the lowest price you recently sold this for here.");
     if(!h.length) warnings.push("No market history for this item in this region.");
@@ -7683,13 +7691,14 @@ function pcCostFor(typeId){
   if(q > 0) return { unit:c/q, source:"what you paid for it on the market in the last 90 days" };
   return null;
 }
+function pcJumpTxt(j){ return j === 0.5 ? "in the same system" : j+" jump"+(j === 1 ? "" : "s"); }
 function pcFmtDays(d){ return d === null || d === undefined ? "unknown" : (d < 1 ? "under a day" : d < 10 ? d.toFixed(1)+" days" : Math.round(d)+" days"); }
 async function pcFetch(path){ try{ const r = await pubFetch(ESI+path); if(!r.ok) return []; return await r.json(); }catch(e){ return []; } }
 async function pcGather(o){
   if(demoMode){      // made-up, deterministic data
-    const base = o.price, pool = [0.97,1.02,1.04,1.07,1.1,1.15].map((f,i)=>({ order_id:-(i+1), type_id:o.type_id, price:pcRound(base*f), volume_remain:200+i*150, location_id:o.location_id, system_id:o._sysId, is_buy_order:false }));
+    const base = o.price, pool = [0.97,1.02,1.04,1.07,1.1,1.15].map((f,i)=>({ order_id:-(i+1), type_id:o.type_id, price:pcRound(base*f), volume_remain:200+i*150, location_id:i < 3 ? o.location_id : o.location_id+i, system_id:i < 3 ? o._sysId : 9000+i, is_buy_order:false }));
     const hist = Array.from({length:30}, (_,i)=>({ date:"d"+i, average:base*(1+((i*7)%9-4)/100), volume:300+((i*13)%11)*40, lowest:base*0.95, highest:base*1.08, order_count:10 }));
-    return { pool, hist, ownTx:[], hubPool:[] };
+    return { pool, hist, ownTx:[], hubPool:[], jumps:{ 9003:2, 9004:4, 9005:6 } };
   }
   const key = o.region_id+"|"+o.type_id, hit = PC_CACHE.get(key); let pool, hist;
   if(hit && Date.now()-hit.t < 300000){ pool = hit.pool; hist = hit.hist; }
@@ -7703,6 +7712,15 @@ async function pcGather(o){
   const ownTx = allTx().filter(t=>!t.is_buy && t.type_id === o.type_id && t.location_id === o.location_id && Date.parse(t.date) > since).map(t=>({ q:t.quantity, p:t.unit_price, d:Date.parse(t.date) }));
   return { pool, hist, ownTx, hubPool:null };
 }
+// Distance, in jumps, from the system of the order to the systems of the competing orders (only those that could matter).
+async function pcJumpsLoad(){
+  const s = pcState; if(!s || !s.data || s.data.jumps || demoMode) return;
+  const o = s.order; if(!o._sysId){ s.data.jumps = {}; return; }
+  const want = {}; s.data.pool.forEach(x=>{ if(x.type_id === o.type_id && !x.is_buy_order && x.system_id && x.system_id !== o._sysId && x.price <= o.price*1.5) want[x.system_id] = Math.min(want[x.system_id] ?? Infinity, x.price); });
+  const ids = Object.keys(want).sort((a,b)=>want[a]-want[b]).slice(0, 30).map(Number), jm = {};
+  let i = 0; await Promise.all([0,1,2,3].map(async ()=>{ while(i < ids.length){ const sys = ids[i++]; try{ const j = await routeJumps(o._sysId, sys, true); if(j !== null && j !== undefined) jm[sys] = j; }catch(e){} } }));
+  s.data.jumps = jm;
+}
 function pcFindOrder(id){ return ordersCache && ordersCache.orders.find(x=>String(x.order_id) === String(id)); }
 async function pcHubPool(){
   const hub = get("pcHub") || ""; if(!hub || !pcState) return;
@@ -7714,16 +7732,21 @@ async function pcHubPool(){
   PC_CACHE.set(key, { t:Date.now(), pool }); pcState.data.hubPool = pool;
 }
 function pcCompute(){
-  const s = pcState, o = s.order, d = s.data, scope = get("pcWhere") || "station", mine = new Set(ordersCache.orders.map(x=>x.order_id));
+  const s = pcState, o = s.order, d = s.data, scope = get("pcWhere") || "near", mine = new Set(ordersCache.orders.map(x=>x.order_id));
+  const near = scope === "near" && !!o._sysId, jm = d.jumps || {}, perJump = pcNum("pcJump", 2)/100;
   const rivals = d.pool.filter(x=>x.type_id === o.type_id && !x.is_buy_order && !mine.has(x.order_id) &&
-    (scope === "region" || (scope === "system" ? x.system_id === o._sysId : x.location_id === o.location_id))).map(x=>({ price:x.price, volume_remain:x.volume_remain }));
+    (scope === "region" || scope === "near" || (scope === "system" ? x.system_id === o._sysId : x.location_id === o.location_id))).map(x=>{
+      if(!near) return { price:x.price, raw:x.price, volume_remain:x.volume_remain };
+      const j = x.location_id === o.location_id ? 0 : (x.system_id === o._sysId ? 0.5 : (jm[x.system_id] ?? 10));   // unknown distance counts as far
+      return { price:x.price*(1+Math.min(0.25, perJump*j)), raw:x.price, jumps:j, volume_remain:x.volume_remain };
+    });
   const n = d.ownTx.reduce((a,t)=>a+1, 0), qty = d.ownTx.reduce((a,t)=>a+t.q, 0);
   const own = n ? { n, qty, avg:d.ownTx.reduce((a,t)=>a+t.p*t.q, 0)/qty, min:Math.min.apply(null, d.ownTx.map(t=>t.p)), max:Math.max.apply(null, d.ownTx.map(t=>t.p)), spanDays:Math.max(7, (Date.now()-Math.min.apply(null, d.ownTx.map(t=>t.d)))/86400000) } : null;
   const hub = get("pcHub") || "", hubSys = hub ? Number(hub.split("|")[1]) : 0;
   const hubPrices = hubSys && d.hubPool ? d.hubPool.filter(x=>x.system_id === hubSys && !x.is_buy_order).map(x=>x.price) : [];
   const hubBest = hubPrices.length ? Math.min.apply(null, hubPrices) : null;
   const cost = pcCostFor(o.type_id), fee = feeSales() + feeBroker();
-  const res = pcAnalyze({ order:o, rivals, hist:d.hist, own, hubBest, step:pcNum("pcStep", 0.01), haulPct:pcNum("pcHaul", 10), scope, cost:cost ? cost.unit : null, fee, margin:pcNum("pcMargin", 10) });
+  const res = pcAnalyze({ order:o, rivals, hist:d.hist, own, hubBest, step:pcNum("pcStep", 0.01), haulPct:pcNum("pcHaul", 10), maxDays:pcNum("pcDays", 7), scope:near || scope !== "near" ? scope : "region", cost:cost ? cost.unit : null, fee, margin:pcNum("pcMargin", 10) });
   return { res, rivals:rivals.sort((a,b)=>a.price-b.price), own, hubBest, scope, cost, fee };
 }
 function pcSel(id, opts, cur){ return '<select id="'+id+'" data-on-change="pcSet">'+opts.map(([v,t])=>'<option value="'+escHtml(v)+'"'+(String(v) === String(cur) ? ' selected' : '')+'>'+escHtml(t)+'</option>').join("")+'</select>'; }
@@ -7741,20 +7764,22 @@ function pcRenderNow(){
   const cs = c.cost, costHtml = '<div class="flex" style="gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:8px"><span class="sub">'+(cs ? 'Your cost per item: <b>'+fmtMoney(cs.unit)+'</b>, based on '+escHtml(cs.source)+(cs.est && !cs.estimate && !cs.manual ? ' (a new job now would cost about '+fmtMoney(cs.est)+')' : '')+'. Sales tax and broker fee: '+(c.fee*100).toFixed(1)+'%. Break-even price '+fmtMoney(r.breakeven)+', minimum price '+fmtMoney(r.floor)+'.' : 'No cost known for this item, so profit is not shown and prices are not held back.')+'</span>'+
     '<label class="sub">Use this cost instead <input type="text" id="pcCost" placeholder="ISK, e.g. 1.2m" value="'+(cs && cs.manual ? escHtml(String(Math.round(cs.unit*100)/100)) : '')+'" style="width:150px" data-on-change="pcSet"></label></div>';
   const row = (k, label)=>{ const x = r[k]; if(!x) return ""; const diff = (x.price-o.price)/o.price*100; return '<tr'+(mode === k ? ' style="outline:2px solid var(--accent);outline-offset:-2px"' : '')+'><td><b>'+label+'</b>'+(mode === k ? ' <span class="pill">your choice</span>' : '')+'</td><td>'+fmtMoney(x.price)+'</td><td class="'+(Math.abs(diff) < 0.05 ? "sub" : (diff < 0 ? "bad" : "good"))+'">'+(Math.abs(diff) < 0.05 ? "same as now" : (diff > 0 ? "+" : "")+diff.toFixed(1)+"% vs your price")+'</td>'+(r.cost ? '<td class="'+(x.profit < 0 ? "bad" : "good")+'">'+fmtMoney(x.profit)+' <span class="sub">('+(x.profitPct > 0 ? "+" : "")+x.profitPct.toFixed(0)+'%)</span></td><td class="'+(x.total < 0 ? "bad" : "")+'">'+fmtMoney(x.total)+'</td>' : '')+'<td>'+pcFmtDays(x.days)+'</td><td class="sub">'+escHtml(x.note)+'</td></tr>'; };
-  const rivalsHtml = c.rivals.length ? c.rivals.slice(0,6).map(x=>fmtQty(x.volume_remain)+' @ '+fmtMoney(x.price)).join('<br>')+(c.rivals.length > 6 ? '<br><span class="sub">+ '+(c.rivals.length-6)+' more</span>' : '') : '<span class="sub">nobody else sells it here</span>';
+  const rivalsHtml = c.rivals.length ? c.rivals.slice(0,6).map(x=>fmtQty(x.volume_remain)+' @ '+fmtMoney(x.raw !== undefined ? x.raw : x.price)+(x.jumps > 0 ? ' <span class="sub">('+escHtml(pcJumpTxt(x.jumps))+(x.price-x.raw > 0.005 ? ', counts as '+fmtMoney(x.price) : '')+')</span>' : '')).join('<br>')+(c.rivals.length > 6 ? '<br><span class="sub">+ '+(c.rivals.length-6)+' more</span>' : '') : '<span class="sub">nobody else sells it here</span>';
   box.innerHTML = '<div class="panel"><div class="flex" style="justify-content:space-between;align-items:center"><b>Price check: '+escHtml(nm)+'</b><button class="small secondary" data-on-click="pcClose">Close</button></div>'+
     '<div class="sub" style="margin:4px 0 8px">Your price '+fmtMoney(o.price)+' · '+fmtQty(o.volume_remain)+' left. This only suggests a price; change the order in the game.</div>'+
-    '<div class="flex" style="gap:10px;flex-wrap:wrap;margin-bottom:8px"><label class="sub">Where I sell '+pcSel("pcWhere",[["station","this station / structure"],["system","this system"],["region","the whole region"]], c.scope)+'</label>'+
+    '<div class="flex" style="gap:10px;flex-wrap:wrap;margin-bottom:8px"><label class="sub">Where I sell '+pcSel("pcWhere",[["near","nearby, counting distance"],["station","this station only"],["system","this system only"],["region","whole region, ignoring distance"]], c.scope)+'</label>'+
     '<label class="sub">I prefer '+pcSel("pcMode",[["fast","selling fast"],["balanced","balanced"],["max","maximum profit"]], mode)+'</label>'+
     '<label class="sub">Reference hub '+pcSel("pcHub", Object.keys(PC_HUBS).map(k=>[k, PC_HUBS[k]]), get("pcHub")||"")+'</label>'+
     '<label class="sub">Price step <input type="number" id="pcStep" min="0.01" step="0.01" value="'+escHtml(pcNum("pcStep", 0.01))+'" style="width:80px" data-on-change="pcSet"></label>'+
+    (c.scope === "near" ? '<label class="sub" title="Buyers are lazy: an order this many jumps away is treated as this much % more expensive per jump, so you can charge a bit more than far-away sellers">Extra % buyers accept per jump <input type="number" id="pcJump" min="0" max="10" step="0.5" value="'+escHtml(pcNum("pcJump", 2))+'" style="width:60px" data-on-change="pcSet"></label>' : '')+
+    '<label class="sub" title="The highest price is limited to what should still sell in this time at the market\'s turnover">Sell within (days) <input type="number" id="pcDays" min="1" max="365" step="1" value="'+escHtml(pcNum("pcDays", 7))+'" style="width:60px" data-on-change="pcSet"></label>'+
     '<label class="sub">Minimum profit % of cost <input type="number" id="pcMargin" min="0" max="1000" step="1" value="'+escHtml(pcNum("pcMargin", 10))+'" style="width:60px" data-on-change="pcSet"></label>'+
     (get("pcHub") ? '<label class="sub">Hauling margin % <input type="number" id="pcHaul" min="0" max="100" step="1" value="'+escHtml(pcNum("pcHaul", 10))+'" style="width:60px" data-on-change="pcSet"></label>' : '')+'</div>'+
     costHtml+
     (r.fast ? '<table><thead><tr><th>Strategy</th><th>Suggested price</th><th>Compared with now</th>'+(r.cost ? '<th>Profit per item</th><th>Profit for '+escHtml(fmtQty(o.volume_remain))+'</th>' : '')+'<th>Est. time to sell</th><th>How it is worked out</th></tr></thead><tbody>'+row("fast","Sell fast")+row("balanced","Balanced")+row("max","Maximum profit")+'</tbody></table>' : '')+
     (r.warnings.length ? '<div style="margin-top:8px">'+r.warnings.map(w=>'<div class="bad" style="margin:2px 0">⚠ '+escHtml(w)+'</div>').join("")+'</div>' : '')+
     '<div class="flex" style="gap:24px;flex-wrap:wrap;margin-top:10px">'+
-      '<div><div class="sub">Competing sell orders ('+escHtml(c.scope === "region" ? "region" : (c.scope === "system" ? "system" : "station"))+')</div>'+rivalsHtml+'</div>'+
+      '<div><div class="sub">Competing sell orders ('+escHtml(c.scope === "region" ? "whole region" : (c.scope === "near" ? "nearby, distance counted" : (c.scope === "system" ? "system" : "station")))+')</div>'+rivalsHtml+'</div>'+
       '<div><div class="sub">Market turnover (whole region, 30 days)</div>'+(pcState.data.hist.length ? fmtQty(Math.round(r.hv))+' per day · average '+fmtMoney(r.hAvg) : '<span class="sub">no history</span>')+'</div>'+
       '<div><div class="sub">Your sales here (90 days)</div>'+(c.own ? c.own.n+' sales · '+fmtQty(c.own.qty)+' items · average '+fmtMoney(c.own.avg)+' (lowest '+fmtMoney(c.own.min)+', highest '+fmtMoney(c.own.max)+')' : '<span class="sub">none</span>')+'</div>'+
       (get("pcHub") ? '<div><div class="sub">Lowest sell in '+escHtml(PC_HUBS[get("pcHub")] || "the hub")+'</div>'+(c.hubBest ? fmtMoney(c.hubBest) : '<span class="sub">none found</span>')+'</div>' : '')+
@@ -7764,16 +7789,17 @@ function pcRenderNow(){
 async function pcOpen(id){
   const o = pcFindOrder(id); if(!o || o.is_buy_order) return;
   pcState = { order:o, loading:true, data:null, err:"" }; pcRender(); try{ $("priceCheckBox").scrollIntoView({ block:"nearest" }); }catch(e){}
-  try{ pcState.data = await pcGather(o); await pcHubPool(); pcState.loading = false; }
+  try{ pcState.data = await pcGather(o); await pcHubPool(); if((get("pcWhere") || "near") === "near") await pcJumpsLoad(); pcState.loading = false; }
   catch(e){ pcState.loading = false; pcState.err = "Could not load the market: "+e.message; }
   if(pcState && pcState.order === o) pcRender();
 }
 const PC_UI = {
   priceCheck: e=>{ const b = e && e.target && e.target.closest && e.target.closest("[data-id]"); if(b) pcOpen(b.getAttribute("data-id")); },
   pcClose: ()=>{ pcState = null; pcRender(); },
-  pcSet: async e=>{ const t = e && e.target; if(!t || !t.id || !pcState) return; const ok = ["pcWhere","pcMode","pcHub","pcStep","pcHaul","pcMargin","pcCost"]; if(!ok.includes(t.id)) return; const v = String(t.value);
+  pcSet: async e=>{ const t = e && e.target; if(!t || !t.id || !pcState) return; const ok = ["pcWhere","pcMode","pcHub","pcStep","pcHaul","pcMargin","pcCost","pcJump","pcDays"]; if(!ok.includes(t.id)) return; const v = String(t.value);
     if(t.id === "pcCost"){ const m = pcCostMap(), n = parseIsk(v), tid = pcState.order.type_id; if(v.trim() === "") delete m[tid]; else if(isFinite(n) && n > 0) m[tid] = n; else return; set("pc_cost", JSON.stringify(m)); pcRender(); return; }
-    if((t.id === "pcStep" || t.id === "pcHaul" || t.id === "pcMargin") && !(Number(v) >= 0)) return; set(t.id, v);
+    if((t.id === "pcStep" || t.id === "pcHaul" || t.id === "pcMargin" || t.id === "pcJump") && !(Number(v) >= 0)) return; if(t.id === "pcDays" && !(Number(v) >= 1)) return; set(t.id, v);
+    if(t.id === "pcWhere" && v === "near" && pcState.data && !pcState.data.jumps){ pcState.loading = true; pcRender(); await pcJumpsLoad(); pcState.loading = false; }
     if(t.id === "pcHub" && v && pcState.data && !pcState.data.hubPool){ pcState.loading = true; pcRender(); await pcHubPool(); pcState.loading = false; }
     pcRender(); }
 };
@@ -8063,7 +8089,7 @@ const IMPORT_CHECK = {
 };
 const IMPORT_KEYS = {
   flag:   "bpCanBuild bpFullRuns mailNotify mailMarkRead fuelWarn7 fuelWarn3 fuelWarn0 fuelSound alertOn alertSound autoBasket autoMkt basketPopOpen gsHidden hideDesc hideFacNotice hideGraph hideLocalNote stockHidden stockOn updateCheck useContracts",
-  num:    "pcStep pcHaul pcMargin alertDrop brokerFee salesTax stockDays lastRefresh",
+  num:    "pcStep pcHaul pcMargin pcJump pcDays alertDrop brokerFee salesTax stockDays lastRefresh",
   version:"seenVersion",
   slug:   "pcWhere pcMode pcHub fuelVol basketBuyMode dateFmt matPriceSide numFmt ordersScope refreshMode sellSide theme timeFmt startPage profitRange",
   slot:   "wpChar",
