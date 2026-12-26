@@ -15,7 +15,7 @@ A free tool for industrialists and corporations. One HTML file, no install, no a
 - **Corp Structures**: fuel left, state and services at a glance, with fuel warnings (7 days, 3 days, out of fuel) on the Dashboard.
 - **EVE Mail**: read, reply and write mail without leaving the app, one mailbox per character, unread on top, new-mail notifications (optional permissions; mail is never stored).
 - **Corp Finances**: rent, taxes, fees and income from your corp wallet.
-- **Stock warnings** before you run out of materials, market browser, five faction themes, backups.
+- **Stock warnings** before you run out of materials, market browser, ten themes (four faction palettes, Clean, and five looks from drafting-paper blue to a light theme), backups.
 
 You can try everything without logging in: open the file and press the demo link, or add `#demo` to the end of its address (made-up example data, nothing is sent to EVE).
 
