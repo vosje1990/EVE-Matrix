@@ -2,7 +2,7 @@
 
 **Run your EVE Online industry and your corporation from one browser tab.**
 
-Current version: **2.63.0** (25 December 2026). The app tells you when a newer one exists; the full list of changes is on its Updates page.
+Current version: **2.64.0** (26 December 2026). The app tells you when a newer one exists; the full list of changes is on its Updates page.
 
 A free tool for industrialists and corporations. One HTML file, no install, no account, no server. EVE Matrix connects to EVE's official ESI and shows what your manufacturing and your corporation really earn, using your own wallet and your actual build costs, not estimates.
 

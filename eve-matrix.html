@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- Security policy: only the app's own script runs (no inline handlers), no outside styles, fonts or frames, and connections and images only to the services the app uses. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-Ynlniszr1jYg53RZUQCbbGIg7FRK5U2qZD3V7RIiINc='; style-src 'unsafe-inline'; img-src data: blob: https://images.evetech.net https://web.ccpgamescdn.com; connect-src https://esi.evetech.net https://login.eveonline.com https://ref-data.everef.net https://market.fuzzwork.co.uk https://raw.githubusercontent.com; font-src data:; media-src 'none'; object-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kqLDz5dfeVT6SQ3xRLUFrkcHRO1C/kL85JIYlGZ1BuA='; style-src 'unsafe-inline'; img-src data: blob: https://images.evetech.net https://web.ccpgamescdn.com; connect-src https://esi.evetech.net https://login.eveonline.com https://ref-data.everef.net https://market.fuzzwork.co.uk https://raw.githubusercontent.com; font-src data:; media-src 'none'; object-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
 <!-- Contact for CCP (optional): put an email address or Discord name in content="" below. Safe to edit by hand. -->
 <meta name="contact-for-ccp" content="">
 <title>EVE Matrix</title>
@@ -4629,9 +4629,11 @@ function renderHistoryChart(hist, label){
 // Versioning: small fix = x.y.Z, medium feature = x.Y.0, really big update = X.0.0.
 // Claude maintains this list: add a new entry at the TOP of CHANGELOG for every app change.
 const CHANGELOG = [
+  { version:"2.64.0", date:"2026-12-26", title:"Five new looks", changes:[
+    "New: Five new looks to choose from under Settings > Theme: Foundry, Blueprint, Cockpit, Daylight (a light theme) and Nebula (deep space). The existing themes are unchanged",
+  ]},
   { version:"2.63.0", date:"2026-12-25", title:"Blueprints you can build now", changes:[
     "New: Market Orders: a 'Price check' button on every sell order. You choose the station you sell at (this order's station, one of your other order stations, a trade hub, or any NPC station you type in) and it compares your price with the competing orders around it (the whole region, but an order further away counts as a bit more expensive for every jump, because buyers are lazy; you set how much), or only this station or system. It shows the market's turnover and your own recent sales there, and suggests three prices: sell fast, balanced and maximum profit, each with an estimated time to sell. The maximum price is limited to what should still sell within the number of days you choose, so a slow item is not priced out of the market. It works for busy trade hubs and for thin markets such as mission hubs. It knows what the item costs you (your last production jobs, otherwise a blueprint estimate, otherwise your purchases, or a cost you type in), counts your sales tax and broker fee, shows the profit per item at each price and never suggests a price under your minimum profit (default 10% of cost). It only suggests; changing the order is done in the game",
-    "New: Five new looks to choose from under Settings > Theme: Foundry, Blueprint, Cockpit, Daylight (a light theme) and Nebula (deep space). The existing themes are unchanged",
     "New: Market Orders: click a column heading to sort your sell and buy orders by item, price, amount, location, region, expiry, owner or status (undercut orders first)",
     "Improved: The Mail page is now called EVE Mail. Every character has its own mailbox: you only see the mail of the character you pick, a reply is always sent by the character that received the mail (and says so), and a new-mail notice opens the mailbox it is about",
     "New: EVE Mail: unread mails are shown on top (tick box 'unread on top', on by default). A mail you just opened stays in place until you refresh",
