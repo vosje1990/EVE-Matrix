@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- Security policy: only the app's own script runs (no inline handlers), no outside styles, fonts or frames, and connections and images only to the services the app uses. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-9JZvTx9AwtmTTbzUL5Q6YGrtVBqBdhyPIqINFyGFmSU='; style-src 'unsafe-inline'; img-src data: blob: https://images.evetech.net https://web.ccpgamescdn.com; connect-src https://esi.evetech.net https://login.eveonline.com https://ref-data.everef.net https://market.fuzzwork.co.uk https://raw.githubusercontent.com; font-src data:; media-src 'none'; object-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-8FRZcjt4nl8/xRJf+skwvsezuJ4X/OG1G0QPdJxMPZ0='; style-src 'unsafe-inline'; img-src data: blob: https://images.evetech.net https://web.ccpgamescdn.com; connect-src https://esi.evetech.net https://login.eveonline.com https://ref-data.everef.net https://market.fuzzwork.co.uk https://raw.githubusercontent.com; font-src data:; media-src 'none'; object-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
 <!-- Contact for CCP (optional): put an email address or Discord name in content="" below. Safe to edit by hand. -->
 <meta name="contact-for-ccp" content="">
 <title>EVE Matrix</title>
@@ -179,16 +179,18 @@
   .app-shell{display:flex;gap:0;align-items:flex-start}
   .sidebar{width:var(--sbw,185px);flex-shrink:0;position:sticky;top:16px;display:flex;flex-direction:column;gap:11px;}
   .navgroup{display:flex;flex-direction:column;gap:2px}
-  .navcat{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--dim);margin:2px 0 2px 6px;line-height:1.2}
+  .navcat{font-size:calc(10px*var(--sbs,1));text-transform:uppercase;letter-spacing:.07em;color:var(--dim);margin:2px 0 2px 6px;line-height:1.2}
   .sidebar button{margin:0;background:transparent;color:var(--dim);border:1px solid transparent;text-align:left;width:100%;font-weight:500;text-transform:none;letter-spacing:0}
   .sidebar button.active{background:var(--panel);color:var(--text);border-color:var(--border)}
   /* compact menu so it fits in the window without scrolling */
-  .sidebar button{padding:4px 10px;font-size:12.5px;line-height:16px}
+  .sidebar{--sbs:1}
+  .sidebar button{padding:calc(4px*var(--sbs)) calc(10px*var(--sbs));font-size:calc(12.5px*var(--sbs));line-height:calc(16px*var(--sbs))}
+  .sidebar .navbadge{font-size:calc(10px*var(--sbs))}
   .navgroup{gap:1px}
   /* fitSidebar() adds these when the window is too short for the menu: tighter step by step, and a quiet scroll inside the menu as the last resort */
-  .sidebar.fit1{gap:7px} .sidebar.fit1 button{padding:3px 10px}
-  .sidebar.fit2{gap:5px} .sidebar.fit2 button{padding:2px 9px;font-size:12px;line-height:15px} .sidebar.fit2 .navcat{margin:0 0 1px 6px}
-  .sidebar.fit3{gap:2px} .sidebar.fit3 button{padding:1px 8px;font-size:11.5px;line-height:14px} .sidebar.fit3 .navcat{display:none}
+  .sidebar.fit1{gap:7px} .sidebar.fit1 button{padding:calc(3px*var(--sbs)) calc(10px*var(--sbs))}
+  .sidebar.fit2{gap:5px} .sidebar.fit2 button{padding:calc(2px*var(--sbs)) calc(9px*var(--sbs));font-size:calc(12px*var(--sbs));line-height:calc(15px*var(--sbs))} .sidebar.fit2 .navcat{margin:0 0 1px 6px}
+  .sidebar.fit3{gap:2px} .sidebar.fit3 button{padding:calc(1px*var(--sbs)) calc(8px*var(--sbs));font-size:calc(11.5px*var(--sbs));line-height:calc(14px*var(--sbs))} .sidebar.fit3 .navcat{display:none}
   .sidebar.fitscroll{max-height:calc(100vh - 32px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none} .sidebar.fitscroll::-webkit-scrollbar{display:none}
   .main-content{flex:1;min-width:0}
   /* the draggable edge between the menu and the page, with a lock so it is not moved by accident */
@@ -243,16 +245,16 @@
   .statcard.pos{border-left:3px solid var(--good)}.statcard.neg{border-left:3px solid var(--bad)}
   #analyticsPanel .flex>div{flex:1;min-width:300px}
   svg rect:hover{opacity:1!important}
-  #nav_updates::before{content:"🔔";display:inline-block;width:1.5em;font-size:12px;opacity:.85}
-  #nav_blueprints::before{content:"📘";display:inline-block;width:1.5em;font-size:12px;opacity:.85}
-  #nav_dashboard::before{content:"📊";display:inline-block;width:1.5em;font-size:12px;opacity:.85}
-  #nav_basket::before{content:"🧺";display:inline-block;width:1.5em;font-size:12px;opacity:.85}
-  #nav_inventory::before{content:"📦";display:inline-block;width:1.5em;font-size:12px;opacity:.85}
-  #nav_orders::before{content:"🏷️";display:inline-block;width:1.5em;font-size:12px;opacity:.85}
-  #nav_jobs::before{content:"🏭";display:inline-block;width:1.5em;font-size:12px;opacity:.85}
-  #nav_transactions::before{content:"🧾";display:inline-block;width:1.5em;font-size:12px;opacity:.85}
-  #nav_mfgprofit::before{content:"⚙️";display:inline-block;width:1.5em;font-size:12px;opacity:.85}
-  #nav_mail::before{content:"✉️";display:inline-block;width:1.5em;font-size:12px;opacity:.85}
+  #nav_updates::before{content:"🔔";display:inline-block;width:1.5em;font-size:.96em;opacity:.85}
+  #nav_blueprints::before{content:"📘";display:inline-block;width:1.5em;font-size:.96em;opacity:.85}
+  #nav_dashboard::before{content:"📊";display:inline-block;width:1.5em;font-size:.96em;opacity:.85}
+  #nav_basket::before{content:"🧺";display:inline-block;width:1.5em;font-size:.96em;opacity:.85}
+  #nav_inventory::before{content:"📦";display:inline-block;width:1.5em;font-size:.96em;opacity:.85}
+  #nav_orders::before{content:"🏷️";display:inline-block;width:1.5em;font-size:.96em;opacity:.85}
+  #nav_jobs::before{content:"🏭";display:inline-block;width:1.5em;font-size:.96em;opacity:.85}
+  #nav_transactions::before{content:"🧾";display:inline-block;width:1.5em;font-size:.96em;opacity:.85}
+  #nav_mfgprofit::before{content:"⚙️";display:inline-block;width:1.5em;font-size:.96em;opacity:.85}
+  #nav_mail::before{content:"✉️";display:inline-block;width:1.5em;font-size:.96em;opacity:.85}
   .mailrow{padding:6px 8px;border-bottom:1px solid var(--line,rgba(128,128,128,.25));cursor:pointer}
   .mailitem{display:flex;align-items:center;gap:6px;border-bottom:1px solid var(--line,rgba(128,128,128,.25));padding-left:6px} .mailitem .mailrow{flex:1;min-width:0;border-bottom:0}
   .mailtoast{position:fixed;right:16px;bottom:16px;z-index:60;max-width:340px;padding:10px 28px 10px 12px;border-radius:8px;border:1px solid var(--accent);background:var(--panel,#1b2230);box-shadow:0 6px 24px rgba(0,0,0,.45);cursor:pointer}
@@ -262,20 +264,20 @@
   .mailrow:not(.unread){font-weight:400}
   .mailwho{white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .mailsub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;opacity:.9}
   .mailbody{white-space:pre-wrap;word-break:break-word;font:inherit;margin:0;padding:8px;border:1px solid rgba(128,128,128,.25);border-radius:6px;max-height:55vh;overflow:auto}
-  #nav_structures::before{content:"\265C\FE0E";display:inline-block;width:18px;font-size:14px;line-height:1;text-align:center;vertical-align:-1px;opacity:.85}
-  #nav_corpfin::before{content:"🏦";display:inline-block;width:1.5em;font-size:12px;opacity:.85}
-  #nav_tradeprofit::before{content:"💱";display:inline-block;width:1.5em;font-size:12px;opacity:.85}
-  #nav_market::before{content:"🔎";display:inline-block;width:1.5em;font-size:12px;opacity:.85}
-  #nav_costindex::before{content:"📈";display:inline-block;width:1.5em;font-size:12px;opacity:.85}
-  #nav_characters::before{content:"👤";display:inline-block;width:1.5em;font-size:12px;opacity:.85}
-  #nav_settings::before{content:"🎛️";display:inline-block;width:1.5em;font-size:12px;opacity:.85}
-  #nav_setup::before{content:"🔧";display:inline-block;width:1.5em;font-size:12px;opacity:.85}
+  #nav_structures::before{content:"\265C\FE0E";display:inline-block;width:1.5em;font-size:1.1em;line-height:1;text-align:center;vertical-align:-1px;opacity:.85}
+  #nav_corpfin::before{content:"🏦";display:inline-block;width:1.5em;font-size:.96em;opacity:.85}
+  #nav_tradeprofit::before{content:"💱";display:inline-block;width:1.5em;font-size:.96em;opacity:.85}
+  #nav_market::before{content:"🔎";display:inline-block;width:1.5em;font-size:.96em;opacity:.85}
+  #nav_costindex::before{content:"📈";display:inline-block;width:1.5em;font-size:.96em;opacity:.85}
+  #nav_characters::before{content:"👤";display:inline-block;width:1.5em;font-size:.96em;opacity:.85}
+  #nav_settings::before{content:"🎛️";display:inline-block;width:1.5em;font-size:.96em;opacity:.85}
+  #nav_setup::before{content:"🔧";display:inline-block;width:1.5em;font-size:.96em;opacity:.85}
   .setgroup{margin:22px 0 6px}
   .setgroup:first-child{margin-top:0}
   .setgroup h3{margin:0;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
   .setgroup .sub{display:block;margin-top:2px}
-  #nav_diagnostics::before{content:"🩺";display:inline-block;width:1.5em;font-size:12px;opacity:.85}
-  #nav_about::before{content:"ℹ️";display:inline-block;width:1.5em;font-size:12px;opacity:.85}
+  #nav_diagnostics::before{content:"🩺";display:inline-block;width:1.5em;font-size:.96em;opacity:.85}
+  #nav_about::before{content:"ℹ️";display:inline-block;width:1.5em;font-size:.96em;opacity:.85}
   .statcard .lbl{font-size:12px;color:var(--dim);margin-top:2px}
   .pager{display:flex;align-items:center;gap:10px;margin-top:10px;flex-wrap:wrap}
   .pager input{padding:4px 6px}
@@ -1486,7 +1488,9 @@ function fitSidebar(){
   const sb = document.querySelector(".sidebar"); if(!sb) return;
   const room = window.innerHeight - 32;
   ["fit1","fit2","fit3","fitscroll"].forEach(c=>sb.classList.remove(c));
-  for(const c of ["fit1","fit2","fit3","fitscroll"]){
+  // a menu the person made wider (bigger text) is not shrunk again: it scrolls instead
+  const steps = (parseFloat(sb.style.getPropertyValue("--sbs")) || 1) > 1.02 ? ["fitscroll"] : ["fit1","fit2","fit3","fitscroll"];
+  for(const c of steps){
     if(sb.offsetHeight <= room) break;
     sb.classList.add(c);
   }
@@ -1499,6 +1503,7 @@ function sbWidthNow(){ const sb = document.querySelector(".sidebar"); return sb 
 function sbSetWidth(w, save){
   w = Math.round(Math.max(SB_MIN, Math.min(SB_MAX, w, Math.max(SB_MIN, window.innerWidth * 0.5))));
   document.documentElement.style.setProperty("--sbw", w + "px");
+  const sbEl = document.querySelector(".sidebar"); if(sbEl) sbEl.style.setProperty("--sbs", String(Math.round(Math.max(0.9, Math.min(2, w / SB_DEF)) * 1000) / 1000));   // the text grows and shrinks with the width
   const sp = document.getElementById("sbSplit"); if(sp) sp.setAttribute("aria-valuenow", String(w));
   if(save) set("sidebarW", String(w));
   fitSidebar();
@@ -4701,7 +4706,7 @@ function renderHistoryChart(hist, label){
 // Claude maintains this list: add a new entry at the TOP of CHANGELOG for every app change.
 const CHANGELOG = [
   { version:"2.65.0", date:"2026-12-27", title:"Menu you can resize", changes:[
-    "New: You can drag the edge between the menu and the page to make the menu wider or narrower (double-click the edge for the default width, or use the left and right arrow keys on it). The small lock on the edge keeps the width from changing by accident. Your choice is remembered and included in backups",
+    "New: You can drag the edge between the menu and the page to make the menu wider or narrower; the text in the menu grows and shrinks with it (double-click the edge for the default width, or use the left and right arrow keys on it). The small lock on the edge keeps the width from changing by accident. Your choice is remembered and included in backups",
     "Improved: The menu always stays in place while the page scrolls. It adapts to the window height: it gets tighter step by step when the window is short, and only if the window is really small does it scroll by itself when your mouse is over it"
   ]},
   { version:"2.64.0", date:"2026-12-26", title:"Five new looks", changes:[
