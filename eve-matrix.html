@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <!-- Security policy: only the app's own script runs (no inline handlers), no outside styles, fonts or frames, and connections and images only to the services the app uses. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-gKU5XF1gKfBZyL2wR1Gkl5KBiNA94kkQ1BMJ/T7i838='; style-src 'unsafe-inline'; img-src data: blob: https://images.evetech.net https://web.ccpgamescdn.com; connect-src https://esi.evetech.net https://login.eveonline.com https://ref-data.everef.net https://market.fuzzwork.co.uk https://raw.githubusercontent.com; font-src data:; media-src 'none'; object-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-OgmDeW975Oh4T7tHTuoMnH32CdS0ij3ZnOt9US5T+rI='; style-src 'unsafe-inline'; img-src data: blob: https://images.evetech.net https://web.ccpgamescdn.com; connect-src https://esi.evetech.net https://login.eveonline.com https://ref-data.everef.net https://market.fuzzwork.co.uk https://raw.githubusercontent.com; font-src data:; media-src 'none'; object-src 'none'; frame-src 'none'; child-src 'none'; worker-src 'none'; manifest-src 'none'; base-uri 'none'; form-action 'none'">
 <!-- Contact for CCP (optional): put an email address or Discord name in content="" below. Safe to edit by hand. -->
 <meta name="contact-for-ccp" content="">
 <title>EVE Matrix</title>
@@ -183,9 +183,13 @@
   .sidebar button{margin:0;background:transparent;color:var(--dim);border:1px solid transparent;text-align:left;width:100%;font-weight:500;text-transform:none;letter-spacing:0}
   .sidebar button.active{background:var(--panel);color:var(--text);border-color:var(--border)}
   /* compact menu so it fits in the window without scrolling */
-  .sidebar button{padding:4px 10px;font-size:12.5px;line-height:1.25}
+  .sidebar button{padding:4px 10px;font-size:12.5px;line-height:16px}
   .navgroup{gap:1px}
-  @media (max-height:760px){ .sidebar{gap:6px} .sidebar button{padding:2px 10px} .navcat{margin:1px 0 1px 6px} }
+  /* fitSidebar() adds these when the window is too short for the menu: tighter step by step, and a quiet scroll inside the menu as the last resort */
+  .sidebar.fit1{gap:7px} .sidebar.fit1 button{padding:3px 10px}
+  .sidebar.fit2{gap:5px} .sidebar.fit2 button{padding:2px 9px;font-size:12px;line-height:15px} .sidebar.fit2 .navcat{margin:0 0 1px 6px}
+  .sidebar.fit3{gap:2px} .sidebar.fit3 button{padding:1px 8px;font-size:11.5px;line-height:14px} .sidebar.fit3 .navcat{display:none}
+  .sidebar.fitscroll{max-height:calc(100vh - 32px);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none} .sidebar.fitscroll::-webkit-scrollbar{display:none}
   .main-content{flex:1;min-width:0}
   .navbadge{white-space:nowrap;font-size:10px;background:var(--accent);color:var(--btn-text);border-radius:8px;padding:0 4px;margin-left:3px}
   .page{display:none}
@@ -1464,12 +1468,19 @@ function fmtQty(n){ return (Number(n)||0).toLocaleString(numLocale()); }
 const PAGE_ORDER = ["updates","dashboard","blueprints","basket","inventory","orders","mail","structures","jobs","transactions","mfgprofit","tradeprofit","corpfin","market","costindex","characters","settings","setup","diagnostics","about"];
 const LOGIN_PAGES = ["dashboard","blueprints","basket","inventory","mail","structures","jobs","transactions","mfgprofit","tradeprofit","corpfin","orders"];
 const PAGE_TITLES = {dashboard:"Dashboard",blueprints:"Blueprints",basket:"Basket",inventory:"Inventory",jobs:"Industry Jobs",transactions:"Transactions",mfgprofit:"Manufacturing Profits",tradeprofit:"Trading Profits",corpfin:"Corp Finances",orders:"Market Orders",mail:"EVE Mail",structures:"Corp Structures"};
-// The menu follows the page; when it is taller than the window it scrolls with the page until its bottom shows, then stays put.
+// The menu stays in place while the page scrolls. When the window is too short for it, it gets more compact step by step (fit1..fit3);
+// if even that is not enough, it scrolls on its own inside the window instead of moving with the page.
 function fitSidebar(){
   const sb = document.querySelector(".sidebar"); if(!sb) return;
-  sb.style.top = Math.min(16, window.innerHeight - sb.offsetHeight - 16) + "px";
+  const room = window.innerHeight - 32;
+  ["fit1","fit2","fit3","fitscroll"].forEach(c=>sb.classList.remove(c));
+  for(const c of ["fit1","fit2","fit3","fitscroll"]){
+    if(sb.offsetHeight <= room) break;
+    sb.classList.add(c);
+  }
 }
 window.addEventListener("resize", fitSidebar); window.addEventListener("load", fitSidebar);
+try{ new MutationObserver(()=>fitSidebar()).observe(document.querySelector(".sidebar"), {subtree:true, attributes:true, attributeFilter:["style","hidden"]}); }catch(e){}
 // A quick tap is over before :active shows, so keep the pressed look for a moment after every click.
 document.addEventListener("click", e=>{ const b = e.target.closest && e.target.closest("button"); if(!b || b.disabled) return; b.classList.add("pressed"); setTimeout(()=>b.classList.remove("pressed"), 90); }, true);
 let requestedPage = null;
@@ -4634,7 +4645,7 @@ function renderHistoryChart(hist, label){
 // Claude maintains this list: add a new entry at the TOP of CHANGELOG for every app change.
 const CHANGELOG = [
   { version:"2.64.0", date:"2026-12-26", title:"Five new looks", changes:[
-    "Improved: The menu on the left is more compact (smaller buttons and spacing, about a quarter shorter), so it fits in the window and no longer moves up and down with the page",
+    "Improved: The menu on the left is more compact and always stays in place while the page scrolls. It adapts to the window height: it gets tighter step by step when the window is short, and only if the window is really small does it scroll by itself when your mouse is over it",
     "New: Five new looks to choose from under Settings > Theme: Foundry, Blueprint, Cockpit, Daylight (a light theme) and Nebula (deep space). The existing themes are unchanged",
   ]},
   { version:"2.63.0", date:"2026-12-25", title:"Blueprints you can build now", changes:[
